@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FITGUARD — Skrining Risiko PTM · Kota &amp; Kabupaten Bogor</title>
+  
+  <!-- Font Google: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .nav-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .chip-input:checked + .chip-label {
+      border-color: #059669;
+      background-color: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.15);
+    }
+    .dark .chip-input:checked + .chip-label {
+      border-color: #34d399;
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    .chip-input:focus-visible + .chip-label {
+      outline: 2px solid #10b981;
+      outline-offset: 2px;
+    }
+    @media print {
+      #nav-shell, header, #toast-container, .no-print { display: none !important; }
+      body { background: #fff !important; padding-top: 0; }
+      #main-wrapper { padding-left: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast / Notification Banner Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Navigation Shell -->
+  <div id="nav-shell"></div>
+
+  <!-- Main Content Wrapper -->
+  <div id="main-wrapper" class="flex-1 flex flex-col transition-all duration-200">
+    
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h2l1.5-3 2 6 1.5-3h2"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">FITGUARD</span>
+              <span id="role-pill" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"></span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Skrining Risiko PTM · Kota &amp; Kab. Bogor</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="conn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors">
+            <span id="conn-dot" class="w-2 h-2 rounded-full"></span>
+            <span id="conn-text">Online</span>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Ubah Tema Gelap/Terang" title="Ubah Tema Gelap/Terang"
+            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="app" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 lg:pb-12 animate-fade"></main>
+
+  </div>
+
+  <!-- Confirmation Modal for Data Reset -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl animate-fade">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+      </div>
+      <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-2">Reset Data Simulasi?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+        Seluruh riwayat skrining baru, jadwal kontrol, perubahan rujukan, dan log aktivitas akan dihapus dan dikembalikan ke 12 data simulasi awal (SIM-01 s.d. SIM-12).
+      </p>
+      <div class="flex gap-3 justify-end">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Batal
+        </button>
+        <button type="button" onclick="confirmResetData()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
+          Ya, Reset Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * FITGUARD — Skrining Risiko PTM · Kota & Kabupaten Bogor
+ * Pemisahan Akses: User (Nama Saja) vs Admin (Petugas Yankes)
+ * ============================================================================
+ */
+
+const STORAGE_KEY = "fitguard_bogor_v3";
+const THEME_KEY = "fitguard_theme";
+const ADMIN_CODE = "FITGUARD"; // Kode akses Petugas Yankes
+
+// Konfigurasi Supabase (fitguard-bogor)
+const SUPABASE_URL = "https://njcopalbpncitpidnczm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qY29wYWxicG5jaXRwaWRuY3ptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDk0MzIsImV4cCI6MjExMzUyNTQzMn0.5U0OQd-SipGKbensKBX_zblS-V9zp_WnGXIapNbuuC4";
+const sbClient = (window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("ISI_"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+const DISCLAIMER_HTML = `
+  <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex gap-3 items-start my-4">
+    <span class="text-lg leading-none mt-0.5">ℹ️</span>
+    <div>
+      <strong class="font-semibold">Hasil ini merupakan skrining awal untuk edukasi kesehatan, bukan diagnosis medis.</strong>
+      Konsultasikan hasil pemeriksaan kepada tenaga kesehatan di Puskesmas atau fasilitas pelayanan kesehatan terdekat.
+    </div>
+  </div>
+`;
+
+const SIM_BANNER_HTML = `
+  <div class="rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 px-4 py-3 text-xs sm:text-sm text-sky-900 dark:text-sky-200 flex gap-2.5 items-center mb-4">
+    <span class="text-base">🧪</span>
+    <span>Data awal (SIM-01 s.d. SIM-12) adalah data simulasi. Data baru yang masuk dari pengguna akan tersimpan di bawahnya.</span>
+  </div>
+`;
+
+const RISK_LEVELS = ["Belum dapat dinilai", "Rendah", "Sedang", "Tinggi"];
+
+const KOTA_LIST = ["Bogor Barat","Bogor Selatan","Bogor Tengah","Bogor Timur","Bogor Utara","Tanah Sareal"];
+const KAB_LIST = ["Babakan Madang","Bojonggede","Caringin","Cariu","Ciampea","Ciawi","Cibinong","Cibungbulang","Cigombong","Cigudeg","Cijeruk","Cileungsi","Ciomas","Cisarua","Ciseeng","Citeureup","Dramaga","Gunung Putri","Gunung Sindur","Jasinga","Jonggol","Kemang","Klapanunggal","Leuwiliang","Leuwisadeng","Megamendung","Nanggung","Pamijahan","Parung","Parung Panjang","Rancabungur","Rumpin","Sukajaya","Sukamakmur","Sukaraja","Tajurhalang","Tamansari","Tanjungsari","Tenjo","Tenjolaya"];
+const KECAMATAN_LIST = KOTA_LIST.concat(KAB_LIST);
+const kecOpts = (sel, pre = "") => ["Kota Bogor", "Kabupaten Bogor"].map((g, gi) => `<optgroup label="${g}">${(gi ? KAB_LIST : KOTA_LIST).map(k => `<option value="${k}" ${k === sel ? "selected" : ""}>${pre}${k}</option>`).join("")}</optgroup>`).join("");
+
+const REFERRAL_STATUS = [
+  "Belum dirujuk",
+  "Menunggu kunjungan",
+  "Sudah melakukan kunjungan",
+  "Sudah mendapat tindak lanjut",
+  "Perlu pemeriksaan lanjutan"
+];
+
+const PUSKESMAS_LIST = [{"name":"Puskesmas Bogor Tengah","kec":"Bogor Tengah","info":"Jl. Telepon No.1, RT.002/RW.001, Pabaton, Bogor Tengah, 16121 · Jam: Sen–Kam 07.30–14.00, Jum 07.30–14.30, Sab 07.30–12.00"},{"name":"Puskesmas Tanah Sareal","kec":"Tanah Sareal","info":"Jl. RM Tirto Adhi Soerjo No.3, RT.02/RW.02, Tanah Sareal, 16161 · Jam: Sen–Jum 07.30–14.00, Sab 07.30–11.00"},{"name":"Puskesmas Bogor Utara","kec":"Bogor Utara","info":"Jl. Raden Kan'an No.81, RT.05/RW.04, Tanah Baru, Bogor Utara, 16154 · Jam: Sen–Kam 07.30–12.00, Jum 07.30–11.00, Sab 07.30–10.30"},{"name":"Puskesmas Tegal Gundil","kec":"Bogor Utara","info":"Jl. Palupuh Raya No.1, RT.01/RW.02, Tegal Gundil, Bogor Utara, 16152 · Jam: Sen–Kam 07.30–14.00, Jum 07.30–14.30, Sab 07.30–12.00"},{"name":"Puskesmas Bondongan","kec":"Bogor Selatan","info":"Jl. Pahlawan No.106 68A, RT.02/RW.18, Empang, Bogor Selatan, 16132 · Jam: Sen–Kam & Sab 08.00–12.00, Jum 08.00–14.00"},{"name":"Puskesmas Sindangbarang","kec":"Bogor Barat","info":"Jl. Sirnasari IV No.3, RT.03/RW.09, Sindangbarang"},{"name":"Puskesmas Gang Kelor","kec":"Bogor Barat","info":"Jl. Dr. Semeru Gg. Kelor No.6, RT.01/RW.09, Menteng"},{"name":"Puskesmas Pancasan","kec":"Bogor Barat","info":"Jl. Aria Surialaga No.12, RT.03/RW.06, Pasir Jaya"},{"name":"Puskesmas Pasir Mulya","kec":"Bogor Barat","info":"Jl. Pasir Mulya 3 No.30, RT.01/RW.07, Pasirmulya"},{"name":"Puskesmas Semplak","kec":"Bogor Barat","info":"Jl. KH. R. Abdullah Bin Nuh No.49, RT.03/RW.01, Curugmekar"},{"name":"Puskesmas Merdeka","kec":"Bogor Tengah","info":"Jl. Merdeka No.114, Ciwaringin"},{"name":"Puskesmas Sempur","kec":"Bogor Tengah","info":"Jl. Sempur Kaler No.100, RT.05/RW.02, Sempur"},{"name":"Puskesmas Belong","kec":"Bogor Tengah","info":"Jl. Roda No.25, RT.02/RW.06, Babakan Pasar"},{"name":"Puskesmas Gang Aut","kec":"Bogor Tengah","info":"Gg. Aut No.2, RT.02/RW.05, Gudang"},{"name":"Puskesmas Bogor Timur","kec":"Bogor Timur","info":"Jl. R.H. Soelaeman A. Kartadjoemena No.6, Baranangsiang"},{"name":"Puskesmas Pulo Armyn","kec":"Bogor Timur","info":"Jl. Raya Tajur No.40, RT.02/RW.01, Tajur"},{"name":"Puskesmas Lawang Gintung","kec":"Bogor Selatan","info":"Jl. Lawanggintung No.12, Lawanggintung"},{"name":"Puskesmas Mulyaharja","kec":"Bogor Selatan","info":"Jl. Raya Mulyaharja No.14, RT.03/RW.03, Mulyaharja"},{"name":"Puskesmas Bogor Selatan","kec":"Bogor Selatan","info":"Jl. Batutulis No.115, RT.02/RW.08, Batutulis"},{"name":"Puskesmas Cipaku","kec":"Bogor Selatan","info":"Jl. Raya Cipaku No.1, Cipaku"},{"name":"Puskesmas Warung Jambu","kec":"Bogor Utara","info":"Komplek Indraprasta, Jl. Gatot Kaca 1 No.1, RT.04/RW.01, Bantarjati"},{"name":"Puskesmas Mekarwangi","kec":"Tanah Sareal","info":"Jl. Subur No.2, RT.01/RW.01, Mekarwangi"},{"name":"Puskesmas Kayu Manis","kec":"Tanah Sareal","info":"Jl. Raya Munjul Kayu Manis, RT.01/RW.05, Kayu Manis"},{"name":"Puskesmas Kedung Badak","kec":"Tanah Sareal","info":"Jl. Penataran No.1, Cimanggu Permai"},{"name":"Puskesmas Pondok Rumput","kec":"Tanah Sareal","info":"Jl. Pondok Rumput 4, Gg. Biawas No.19, RT.05/RW.11, Kebon Pedes"},{"name":"Puskesmas Sentul","kec":"Babakan Madang","info":"Jl. Pintu III Jl. Raya Sirkuit Sentul, Kadumangu, 16810 · Jam: Sen–Kam & Sab 08.00–14.00, Jum 08.00–13.30"},{"name":"Puskesmas Babakan Madang","kec":"Babakan Madang","info":"Jl. Babakan Madang No.32, RT.4/RW.2, 16810 · Jam: Sen–Kam & Sab 07.30–15.00, Jum 07.30–14.00"},{"name":"Puskesmas Cijayanti","kec":"Babakan Madang","info":"Jl. Cijayanti No.6, Desa Cijayanti"},{"name":"Puskesmas Citeureup","kec":"Citeureup","info":"Jl. Puspa Negara No.8, Puspanegara, 16810 · Jam: Buka 24 jam"},{"name":"Puskesmas Leuwinutug","kec":"Citeureup","info":"Jl. Leuwi Nutug No.35, Leuwinutug, 16810"},{"name":"Puskesmas Tajur","kec":"Citeureup","info":"Jl. Raya Tajur, Desa Tajur"},{"name":"Puskesmas Cileungsi","kec":"Cileungsi","info":"Jl. Camat Enjan No.1, Cileungsi, 16820 · Jam: Buka 24 jam"},{"name":"Puskesmas Pasir Angin","kec":"Cileungsi","info":"Jl. Raya Setu RT 01/01, Desa Pasir Angin"},{"name":"Puskesmas Gandoang","kec":"Cileungsi","info":"Jl. Raya Cileungsi–Jonggol, Desa Gandoang"},{"name":"Puskesmas Bojonggede","kec":"Bojonggede","info":"Kp. Bambu Kuning, Desa Bojonggede"},{"name":"Puskesmas Kemuning","kec":"Bojonggede","info":"Jl. Tonjong, Desa Cimanggis"},{"name":"Puskesmas Ragajaya","kec":"Bojonggede","info":"Kp. Caringin RT 02/11, Desa Raga Jaya"},{"name":"Puskesmas Caringin","kec":"Caringin","info":"Jl. Kol. Bustomi, Desa Caringin"},{"name":"Puskesmas Ciderum","kec":"Caringin","info":"Kp. Cikereteg RT 01/01, Desa Ciderum"},{"name":"Puskesmas Ciampea","kec":"Ciampea","info":"Jl. Letnan Sukarno No.28, Desa Ciampea"},{"name":"Puskesmas Ciampea Udik","kec":"Ciampea","info":"Kp. Cibuntu Kaum RT 04/01, Desa Cibuntu"},{"name":"Puskesmas Ciawi","kec":"Ciawi","info":"Jl. Raya Puncak, Kec. Ciawi"},{"name":"Puskesmas Banjarsari","kec":"Ciawi","info":"Desa Banjarsari RT 05/01"},{"name":"Puskesmas Citapen","kec":"Ciawi","info":"Jl. Raya Tapos, Desa Citapen"},{"name":"Puskesmas Cirimekar","kec":"Cibinong","info":"Jl. Kayu Manis, Desa Cirimekar"},{"name":"Puskesmas Cibinong","kec":"Cibinong","info":"Jl. Raya Bogor KM 47,5, Desa Nanggewer Mekar"},{"name":"Puskesmas Pabuaran Indah","kec":"Cibinong","info":"Perum Pabuaran Indah Blok H"},{"name":"Puskesmas Karadenan","kec":"Cibinong","info":"Kp. Kaum Pandak RT 05/04, Desa Karadenan"},{"name":"Puskesmas Cigombong","kec":"Cigombong","info":"Jl. Raya Cigombong No.650, Desa Cigombong"},{"name":"Puskesmas Ciburayut","kec":"Cigombong","info":"Jl. Ciburayut No.4, Desa Ciburayut"},{"name":"Puskesmas Cigudeg","kec":"Cigudeg","info":"Desa Cigudeg"},{"name":"Puskesmas Lebakwangi","kec":"Cigudeg","info":"Desa Rengas Jajar"},{"name":"Puskesmas Bunar","kec":"Cigudeg","info":"Jl. Raya Jasinga KM 39, Desa Bunar"},{"name":"Puskesmas Ciomas","kec":"Ciomas","info":"Kp. Sukajaya RT 01/02, Desa Pagelaran"},{"name":"Puskesmas Laladon","kec":"Ciomas","info":"Komp. Laladon Permai, Desa Laladon"},{"name":"Puskesmas Ciapus","kec":"Ciomas","info":"Jl. Raya Sukamakmur RT 05/02, Desa Sukamakmur"},{"name":"Puskesmas Kota Batu","kec":"Ciomas","info":"Jl. Raya Ciapus Komp. Badak Putih"},{"name":"Puskesmas Cisarua","kec":"Cisarua","info":"Jl. Raya Puncak KM 83, Desa Tugu Utara"},{"name":"Puskesmas Cibulan","kec":"Cisarua","info":"Jl. Raya Puncak KM 81, Kel. Cisarua"},{"name":"Puskesmas Purwasari","kec":"Dramaga","info":"Jl. H. Mustofa RT 01/07 No.13 Situ Uncal, Desa Purwasari"},{"name":"Puskesmas Darmaga","kec":"Dramaga","info":"Jl. Raya Ciherang, Desa Ciherang"},{"name":"Puskesmas Kampung Manggis","kec":"Dramaga","info":"Jl. Sirnasari, Desa Dramaga"},{"name":"Puskesmas Cangkurawok","kec":"Dramaga","info":"Kp. Cangkurawok RT 02/03, Desa Babakan"},{"name":"Puskesmas Gunung Putri","kec":"Gunung Putri","info":"Jl. Raya Cikuda Wanaherang No.1, Desa Wanaherang"},{"name":"Puskesmas Bojong Nangka","kec":"Gunung Putri","info":"Jl. Golf River Side, Desa Bojong Nangka"},{"name":"Puskesmas Ciangsana","kec":"Gunung Putri","info":"Kp. Cikeas Hilir RT 05/03, Desa Ciangsana"},{"name":"Puskesmas Karanggan","kec":"Gunung Putri","info":"Jl. Raya Karanggan No.148, Desa Karanggan"},{"name":"Puskesmas Kesehatan Kerja","kec":"Gunung Putri","info":"Jl. Raya Gunung Putri, Desa Tlajung Udik"},{"name":"Puskesmas Gunung Sindur","kec":"Gunung Sindur","info":"Jl. Pemuda No.37, Desa Gunung Sindur"},{"name":"Puskesmas Suliwer","kec":"Gunung Sindur","info":"Desa Cibinong"},{"name":"Puskesmas Jasinga","kec":"Jasinga","info":"Jl. Letnan Sayuti, Jasinga"},{"name":"Puskesmas Bagoang","kec":"Jasinga","info":"Kp. Tarisi RT 04/10, Desa Bagoang"},{"name":"Puskesmas Curug","kec":"Jasinga","info":"Kp. Barangbang, Desa Curug"},{"name":"Puskesmas Klapanunggal","kec":"Klapanunggal","info":"Jl. Raya Narogong Klapanunggal RT 19/06, Desa Kembang Kuning"},{"name":"Puskesmas Bojong","kec":"Klapanunggal","info":"Kp. Rawa Ranggas, Desa Bojong"},{"name":"Puskesmas Leuwisadeng","kec":"Leuwisadeng","info":"Kp. Joglo, Desa Sadeng"},{"name":"Puskesmas Sadeng Pasar","kec":"Leuwisadeng","info":"Jl. Raya Hambaro Kp. Sadeng Pasar RT 01/03, Desa Babakan Sadeng"},{"name":"Puskesmas Pamijahan","kec":"Pamijahan","info":"Kp. Pasar Jum'at RT 02/05, Desa Gunung Sari"},{"name":"Puskesmas Cibening","kec":"Pamijahan","info":"Desa Cibening"},{"name":"Puskesmas Situ Udik","kec":"Pamijahan","info":"Jl. Raya KH. Abdul Hamid KM 4, Desa Ciasmara"},{"name":"Puskesmas Ciasmara","kec":"Pamijahan","info":"Jl. Raya KH. Abdul Hamid KM 15, Desa Ciasmara"},{"name":"Puskesmas Rumpin","kec":"Rumpin","info":"Kp. Waru Sawah RT 17/04, Desa Rumpin"},{"name":"Puskesmas Cicangkal","kec":"Rumpin","info":"Jl. Raya Sukamanah, Taman Sari, Rumpin"},{"name":"Puskesmas Gobang","kec":"Rumpin","info":"Jl. Raya Gobang, Desa Gobang"},{"name":"Puskesmas Cilebut","kec":"Sukaraja","info":"Jl. Raya Cilebut, Desa Cilebut Timur"},{"name":"Puskesmas Sukaraja","kec":"Sukaraja","info":"Jl. Raya Cikeas, Desa Cikeas"},{"name":"Puskesmas Cimandala","kec":"Sukaraja","info":"Jl. Raya Jakarta–Bogor KM 31, Desa Cimandala"},{"name":"Puskesmas Cijujung","kec":"Sukaraja","info":"Jl. Raya Galuga KM 19"},{"name":"Puskesmas Tenjo","kec":"Tenjo","info":"Jl. Raya Tenjo Jasinga RT 03/02, Desa Tenjo"},{"name":"Puskesmas Pasar Rebo","kec":"Tenjo","info":"Kp. Pasar Rebo RT 04/02, Desa Bojong"},{"name":"Puskesmas Cihideung Udik","kec":"Tenjolaya","info":"Desa Cihideung Udik"},{"name":"Puskesmas Tenjolaya","kec":"Tenjolaya","info":"Jl. R. Abdul Fatah, Desa Tapos II"}];
+const DZ_DATA = [{"i":"🩸","n":"Hipertensi","s":"tekanan darah tinggi","o":1,"p":["Sering tanpa gejala jelas, sehingga baru diketahui saat sudah terjadi komplikasi. Karena itu disebut “pembunuh senyap”.","Waspadai garam tersembunyi (natrium berlebih) pada mi instan, saus, makanan olahan, dan camilan asin.","Ukur tekanan darah secara berkala, misalnya di Posbindu atau Puskesmas.","Obat tekanan darah diminum rutin sesuai anjuran dokter agar terkendali, bukan hanya saat pusing atau tengkuk terasa berat."]},{"i":"🍬","n":"Diabetes melitus tipe 2","s":"gula darah tinggi","p":["Seimbangkan karbohidrat sederhana, gula tambahan (minuman manis kemasan, kopi gula aren, kue manis), serta porsi sayur, serat, dan protein.","Aktivitas fisik ringan sampai sedang setelah makan membantu tubuh memakai insulin dengan lebih baik.","Periksa rutin: gula darah puasa atau sewaktu dan HbA1c. Rawat kaki setiap hari untuk mencegah luka yang sulit sembuh."]},{"i":"❤️","n":"Penyakit jantung dan stroke","s":"penyempitan pembuluh darah","e":1,"p":["Tekanan darah tinggi, kolesterol tinggi, diabetes, dan merokok adalah pemicu utama penyempitan pembuluh darah.","Tanda stroke: wajah mencong sebelah, lengan melemah atau mati rasa, bicara pelo atau sulit dimengerti. Segera ke fasilitas kesehatan darurat.","Tanda serangan jantung: nyeri atau rasa tertekan di dada yang menjalar ke lengan kiri, rahang, atau punggung, atau disertai sesak napas dan keringat dingin."]},{"i":"🎗️","n":"Kanker","s":"pencegahan dan deteksi dini","p":["Kendalikan faktor risiko: asap rokok, alkohol, obesitas, daging olahan atau makanan bakar hangus, dan paparan zat berbahaya.","Lakukan deteksi dini sesuai sasaran, misalnya pemeriksaan payudara dan leher rahim pada perempuan usia produktif.","Periksakan benjolan atau perubahan tubuh yang tidak wajar ke tenaga kesehatan."]}];
+const MT_DATA = [["“Saya tidak pusing, berarti tekanan darah saya normal.”","Hipertensi sering tanpa gejala awal. Cara pasti mengetahuinya adalah mengukur tekanan darah."],["“Kalau minum obat tensi atau diabetes, ginjal bisa rusak.”","Tekanan darah dan gula darah tinggi yang tidak terkontrol justru merusak ginjal, jantung, dan pembuluh darah. Obat diminum sesuai resep dokter dan dipantau berkala."],["“Yang penting tidak makan gula pasir, teh kemasan atau boba aman.”","Gula tersembunyi di minuman kemasan, sirup, dan kental manis tetap menambah beban gula harian secara signifikan."],["“Olahraga harus lari jauh atau nge-gym sampai kelelahan.”","Mulai bertahap sesuai kondisi tubuh: jalan cepat, senam, bersepeda, atau peregangan aktif, dengan target mingguan yang aman."],["“Kurus berarti pasti bebas risiko PTM.”","Orang bertubuh kurus tetap bisa punya lemak viseral tinggi, kolesterol tidak seimbang, gula darah tinggi, atau hipertensi akibat pola makan dan kurang gerak."]];
+
+const ROLES = {
+  warga: { label: "Masyarakat", icon: "🙂", desc: "Skrining mandiri, edukasi CERDIK, dan pengingat kontrol." },
+  kader: { label: "Kader Posbindu", icon: "🧑‍⚕️", desc: "Pencatatan skrining warga wilayah & sinkronisasi data." },
+  nakes: { label: "Petugas Puskesmas", icon: "🏥", desc: "Validasi hasil skrining, manajemen rujukan & tindak lanjut." },
+  dinkes: { label: "Dinas Kesehatan", icon: "📊", desc: "Pemantauan agregat wilayah Kota Bogor & log aktivitas." }
+};
+
+const NAV_CONFIG = {
+  warga: [
+    { id: "home", icon: "🏠", label: "Beranda" },
+    { id: "track", icon: "🥗", label: "Harian" },
+    { id: "danger", icon: "🩺", label: "Skrining" },
+    { id: "edu", icon: "🌿", label: "Edukasi" },
+    { id: "hist", icon: "🗂️", label: "Riwayat" }
+  ],
+  kader: [
+    { id: "danger", icon: "🩺", label: "Skrining" },
+    { id: "warga", icon: "👥", label: "Warga" },
+    { id: "visit", icon: "🚪", label: "Kunjungan" },
+    { id: "dash", icon: "📊", label: "Dashboard" },
+    { id: "edu", icon: "🌿", label: "Edukasi" }
+  ],
+  nakes: [
+    { id: "dash", icon: "📊", label: "Dashboard" },
+    { id: "ruj", icon: "🔁", label: "Rujukan" },
+    { id: "peta", icon: "🗺️", label: "Peta" },
+    { id: "ulasan", icon: "⭐", label: "Ulasan" },
+    { id: "edu", icon: "🌿", label: "Edukasi" }
+  ],
+  dinkes: [
+    { id: "dash", icon: "📊", label: "Dashboard" },
+    { id: "edu", icon: "🌿", label: "Edukasi" },
+    { id: "peta", icon: "🗺️", label: "Peta" },
+    { id: "ulasan", icon: "⭐", label: "Ulasan" },
+    { id: "log", icon: "📜", label: "Log" }
+  ]
+};
+
+// Daftar halaman yang hanya boleh diakses oleh Admin (Petugas Yankes)
+const ADMIN_ONLY_VIEWS = ["warga", "visit", "dash", "ruj", "peta", "log", "ulasan"];
+
+const VIEW_GROUP = {
+  form: "danger",
+  emerg: "danger",
+  result: "danger"
+};
+
+const CERDIK_DATA = [
+  { icon: "🩺", code: "C", title: "Cek kesehatan berkala", desc: "Periksa tekanan darah, gula darah, dan lingkar perut secara teratur minimal 6–12 bulan sekali.", tips: "Datang rutin ke Posbindu PTM di RW/Kelurahan Anda.", example: "Catat hasil pemeriksaan di buku kesehatan atau aplikasi setiap kali periksa." },
+  { icon: "🚭", code: "E", title: "Enyahkan asap rokok", desc: "Berhenti merokok sepenuhnya dan hindari paparan asap rokok orang lain (perokok pasif).", tips: "Buang korek dan asbak, serta minta dukungan keluarga di rumah.", example: "Ganti kebiasaan jam merokok dengan mengunyah permen bebas gula atau jalan kaki singkat." },
+  { icon: "🏃", code: "R", title: "Rajin aktivitas fisik", desc: "Bergerak aktif minimal 30 menit setiap hari atau 150 menit per minggu.", tips: "Mulai dari intensitas ringan dan tingkatkan durasinya secara bertahap.", example: "Jalan kaki cepat ke warung, memilih menggunakan tangga, atau ikut senam pagi bersama." },
+  { icon: "🥗", code: "D", title: "Diet sehat kalori seimbang", desc: "Perbanyak sayur dan buah (5 porsi/hari), serta batasi Gula, Garam, dan Lemak (G4-G1-L5 Kemenkes: gula maks. 4 sdm, garam maks. 1 sdt, lemak maks. 5 sdm per hari).", tips: "Biasakan membaca label informasi nilai gizi pada kemasan makanan/minuman.", example: "Kurangi gorengan, makanan bersantan kental, dan minuman manis kemasan." },
+  { icon: "😴", code: "I", title: "Istirahat cukup", desc: "Tidur berkualitas dan teratur sekitar 7 sampai 8 jam setiap malam bagi orang dewasa.", tips: "Usahakan tidur dan bangun pada jam yang sama setiap hari.", example: "Matikan layar ponsel atau televisi 30 menit sebelum waktu tidur." },
+  { icon: "🧘", code: "K", title: "Kelola stres", desc: "Kenali sumber pemicu stres dan terapkan cara sehat untuk meredakannya.", tips: "Lakukan teknik relaksasi napas dalam atau bercerita dengan orang terpercaya.", example: "Sisihkan waktu untuk ibadah, berkebun, atau hobi positif lainnya." }
+];
+
+const DANGER_SIGNS = [
+  "Nyeri dada atau rasa tertekan/berat di dada",
+  "Sesak napas berat saat istirahat atau aktivitas ringan",
+  "Kelemahan atau kelumpuhan mendadak pada satu sisi tubuh (wajah, lengan, atau tungkai)",
+  "Kesulitan berbicara mendadak, bicara pelo, atau sulit memahami pembicaraan",
+  "Penurunan kesadaran atau kebingungan mendadak"
+];
+
+function createSimRecord(id, kec, ht, dm, kv, rs) {
+  const tags = [];
+  if (ht > 1) tags.push("HT");
+  if (dm > 1) tags.push("DM");
+  if (kv > 1) tags.push("KV");
+
+  return {
+    id,
+    nama: "",
+    kec,
+    ht,
+    dm,
+    kv,
+    lv: Math.max(ht, dm, kv),
+    rs,
+    jd: "",
+    cat: "",
+    val: rs > 1 ? 1 : 0,
+    sync: 1,
+    F: [],
+    t: tags,
+    by: "Kader Posbindu",
+    sim: 1,
+    own: 0,
+    fp: dm === 3 ? 16 : dm === 2 ? 10 : 4,
+    fl: dm === 3 ? "Tinggi" : dm === 2 ? "Sedang" : "Rendah",
+    tl: ht === 3 ? "Hipertensi derajat 1" : ht === 2 ? "Normal tinggi" : "Normal",
+    bmi: 24.5,
+    gn: "",
+    urg: false
+  };
+}
+
+function getInitialRecords() {
+  return [
+    ["SIM-01", "Bogor Utara", 3, 2, 0, 1],
+    ["SIM-02", "Tanah Sareal", 3, 3, 3, 2],
+    ["SIM-03", "Bogor Timur", 2, 3, 0, 1],
+    ["SIM-04", "Bogor Barat", 1, 3, 0, 3],
+    ["SIM-05", "Bogor Tengah", 2, 1, 0, 0],
+    ["SIM-06", "Cibinong", 1, 2, 0, 0],
+    ["SIM-07", "Bojonggede", 1, 1, 0, 0],
+    ["SIM-08", "Tanah Sareal", 1, 1, 0, 0],
+    ["SIM-09", "Citeureup", 3, 1, 0, 4],
+    ["SIM-10", "Cileungsi", 1, 1, 0, 0],
+    ["SIM-11", "Bogor Tengah", 2, 2, 0, 0],
+    ["SIM-12", "Parung", 3, 3, 3, 1]
+  ].map(args => createSimRecord(...args));
+}
+
+let records = getInitialRecords();
+let logs = [];
+let state = {
+  view: "login",
+  role: "",
+  userName: "",
+  staff: false,
+  kec: "Bogor Tengah",
+  err: "",
+  activeId: "",
+  dangerSigns: [],
+  pkmFilter: "",
+  wargaFilter: "all",
+  rujFilter: "all"
+};
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.records) && parsed.records.length > 0) {
+        records = parsed.records;
+      }
+      if (Array.isArray(parsed.logs)) {
+        logs = parsed.logs;
+      }
+    }
+  } catch (e) {
+    console.warn("Gagal membaca localStorage:", e);
+  }
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ records, logs }));
+  } catch (e) {
+    console.warn("Gagal menyimpan ke localStorage:", e);
+  }
+}
+
+async function syncFromSupabase() {
+  if (!sbClient) return;
+  try {
+    const { data, error } = await sbClient
+      .from("fitguard_records")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    if (Array.isArray(data) && data.length > 0) {
+      const dbRecords = data.map(row => ({ ...row.payload, id: row.id }));
+      const simOnly = records.filter(r => r.sim === 1 && !dbRecords.some(d => d.id === r.id));
+      records = [...simOnly, ...dbRecords];
+      saveStorage();
+      render();
+    }
+  } catch (e) {
+    console.warn("Gagal memuat data dari Supabase:", e);
+  }
+}
+
+async function saveRecordToSupabase(record) {
+  if (!sbClient) return;
+  try {
+    const { error } = await sbClient.from("fitguard_records").upsert({
+      id: record.id,
+      nama: record.nama || "",
+      kec: record.kec,
+      lv: record.lv,
+      rs: record.rs,
+      payload: record
+    });
+    if (error) throw error;
+  } catch (e) {
+    console.warn("Gagal menyimpan ke Supabase:", e);
+    showToast("Tersimpan lokal (gagal sinkron ke Supabase)", "info");
+  }
+}
+
+function addLog(action) {
+  const actor = state.role === "warga" && state.userName
+    ? `${state.userName} (Masyarakat)`
+    : (ROLES[state.role] ? ROLES[state.role].label : "Sistem");
+  const timestamp = new Date().toLocaleString("id-ID", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+  logs.unshift({ time: timestamp, user: actor, action });
+  logs = logs.slice(0, 40);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (saved === "dark" || (!saved && prefersDark)) {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+}
+
+function showToast(message, type = "success") {
+  const container = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  const colors = type === "error"
+    ? "bg-rose-600 text-white border-rose-700"
+    : type === "info"
+    ? "bg-slate-800 text-white border-slate-700"
+    : "bg-emerald-600 text-white border-emerald-700";
+
+  toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 animate-fade ${colors}`;
+  toast.innerHTML = `<span>${type === "error" ? "⚠️" : type === "info" ? "ℹ️" : "✅"}</span><span>${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-6px)";
+    toast.style.transition = "all 0.2s ease";
+    setTimeout(() => toast.remove(), 220);
+  }, 3000);
+}
+
+const $ = selector => document.querySelector(selector);
+const escapeHtml = str => String(str ?? "").replace(/[&<>"]/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+}[c]));
+
+function navigate(view) {
+  // Proteksi ketat: User (warga) tidak boleh membuka halaman Admin
+  if (state.role === "warga" && ADMIN_ONLY_VIEWS.includes(view)) {
+    showToast("Akses ditolak. Halaman ini khusus Petugas Yankes (Admin).", "error");
+    state.view = "home";
+    render();
+    return;
+  }
+  state.view = view;
+  state.err = "";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getRadioValue(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+
+function getNumValue(id) {
+  const el = document.getElementById(id);
+  if (!el || el.value.trim() === "") return NaN;
+  return Number(el.value);
+}
+
+function renderRadioChips(name, options, colsClass = "grid-cols-2") {
+  return `
+    <div class="grid ${colsClass} gap-2.5">
+      ${options.map(([val, label]) => `
+        <label class="cursor-pointer select-none">
+          <input type="radio" name="${name}" value="${val}" class="chip-input sr-only">
+          <span class="chip-label flex items-center justify-center text-center min-h-[48px] px-3 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 text-sm sm:text-base transition-all hover:border-emerald-400 dark:hover:border-emerald-600">
+            ${label}
+          </span>
+        </label>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderYesNo(name) {
+  return renderRadioChips(name, [["y", "Ya"], ["n", "Tidak"]], "grid-cols-2");
+}
+
+function renderNumInput(id, label, hint, placeholder = "") {
+  return `
+    <div>
+      <label for="${id}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+        ${label} <span class="font-normal text-xs text-slate-500 dark:text-slate-400">${hint}</span>
+      </label>
+      <input type="number" inputmode="decimal" step="any" id="${id}" placeholder="${placeholder}"
+        class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none transition-colors">
+    </div>
+  `;
+}
+
+function renderRiskBadge(level, large = false) {
+  const styles = [
+    "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700",
+    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+    "bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+    "bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200 dark:border-rose-800"
+  ];
+  const dots = ["⚪", "🟢", "🟡", "🔴"];
+  const sizeCls = large ? "px-5 py-2 text-lg sm:text-xl font-extrabold" : "px-3 py-1 text-xs font-bold";
+  return `<span class="inline-flex items-center gap-1.5 rounded-full border whitespace-nowrap ${sizeCls} ${styles[level]}">${dots[level]} ${RISK_LEVELS[level]}</span>`;
+}
+
+function renderDiseaseTags(record) {
+  if (!record.t || !record.t.length) return "";
+  const map = {
+    HT: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
+    DM: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
+    KV: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800"
+  };
+  return record.t.map(tag => `<span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md border ${map[tag] || ""}">${tag}</span>`).join(" ");
+}
+
+function renderHorizontalBar(label, value, max, colorClass = "bg-emerald-500") {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return `
+    <div class="flex items-center gap-3 text-xs sm:text-sm py-1.5">
+      <span class="w-28 sm:w-32 shrink-0 text-slate-600 dark:text-slate-300 truncate font-medium" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+      <div class="flex-1 h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-all duration-500 ${colorClass}" style="width: ${pct}%"></div>
+      </div>
+      <span class="w-8 text-right font-bold text-slate-800 dark:text-slate-200">${value}</span>
+    </div>
+  `;
+}
+
+// --- 5. VIEW: LOGIN (HALAMAN DEPAN NAMA SAJA + AKSES ADMIN KHUSUS PETUGAS YANKES) ---
+function viewLogin() {
+  if (state.staff) {
+    const adminRoles = Object.entries(ROLES).filter(([key]) => key !== "warga");
+    const roleCards = adminRoles.map(([key, info], idx) => `
+      <label class="cursor-pointer select-none">
+        <input type="radio" name="role" value="${key}" class="chip-input sr-only" ${(state.role === key || (!state.role && idx === 0)) ? "checked" : ""}>
+        <div class="chip-label h-full p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 transition-all hover:border-emerald-400 flex flex-col gap-1">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${info.icon}</span>
+            <span class="font-display font-bold text-sm sm:text-base">${info.label}</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-normal leading-snug">${info.desc}</p>
+        </div>
+      </label>
+    `).join("");
+
+    return `
+      <div class="max-w-xl mx-auto space-y-5">
+        <div class="bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 rounded-3xl p-6 sm:p-7 text-white shadow-lg">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold mb-3">
+            <span>🔐</span> Portal Khusus Petugas Yankes (Admin)
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+            Login Admin FITGUARD
+          </h1>
+          <p class="text-slate-200 text-sm leading-relaxed">
+            Hanya petugas kesehatan berwenang (Kader Posbindu, Petugas Puskesmas, Dinas Kesehatan) yang dapat melihat dan mengelola data skrining yang masuk.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <label class="block font-display font-bold text-base text-slate-900 dark:text-white mb-2.5">
+              1. Pilih Peran Petugas Yankes
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${roleCards}
+            </div>
+          </div>
+
+          <div>
+            <label for="login-code" class="block font-display font-bold text-base text-slate-900 dark:text-white mb-1.5">
+              2. Kode Akses Petugas Yankes
+            </label>
+            <input type="password" id="login-code" autocomplete="off" placeholder="Masukkan kode akses petugas"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Kode akses: <strong>FITGUARD</strong></p>
+          </div>
+
+          <div>
+            <label for="login-kec" class="block font-display font-bold text-base text-slate-900 dark:text-white mb-1">
+              3. Wilayah Kerja Kecamatan
+            </label>
+            <select id="login-kec" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:border-emerald-500 focus:outline-none">
+              ${kecOpts(state.kec, "Kecamatan ")}
+            </select>
+          </div>
+
+          <div id="login-err" class="text-sm font-semibold text-rose-600 dark:text-rose-400 ${state.err ? "" : "hidden"}">
+            ${escapeHtml(state.err)}
+          </div>
+
+          <button type="button" onclick="handleLogin()" class="w-full min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-display font-bold text-base shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+            <span>Masuk ke Panel Admin</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+
+          <button type="button" onclick="state.staff=false;state.err='';render()" class="w-full text-center text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 transition-colors">
+            ← Kembali ke halaman depan (Masyarakat)
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Halaman Depan User (Masyarakat): Nama Saja
+  return `
+    <div class="max-w-xl mx-auto space-y-5">
+      <div class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-emerald-900/10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-semibold mb-3">
+          <span>🌿</span> Dinas Kesehatan · Kota &amp; Kabupaten Bogor
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+          Selamat datang di FITGUARD
+        </h1>
+        <p class="text-emerald-50/95 text-sm sm:text-base leading-relaxed">
+          Platform deteksi dini risiko <strong>Hipertensi, Diabetes Melitus, dan Penyakit Kardiovaskular</strong>. Masukkan nama Anda untuk memulai skrining mandiri.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <label for="login-nama" class="block font-display font-bold text-base text-slate-900 dark:text-white mb-1.5">
+            Nama Lengkap Anda
+          </label>
+          <input type="text" id="login-nama" value="${escapeHtml(state.userName || "")}" placeholder="Contoh: Budi Santoso"
+            class="w-full min-h-[50px] px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-base focus:border-emerald-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="login-kec" class="block font-display font-bold text-base text-slate-900 dark:text-white mb-1.5">
+            Wilayah Kecamatan
+          </label>
+          <select id="login-kec" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:border-emerald-500 focus:outline-none">
+            ${kecOpts(state.kec, "Kecamatan ")}
+          </select>
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 cursor-pointer hover:border-emerald-400 transition-colors">
+          <input type="checkbox" id="login-consent" checked class="w-5 h-5 mt-0.5 rounded accent-emerald-600 shrink-0">
+          <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Saya memahami bahwa hasil skrining ini bersifat edukasi awal, <strong>bukan diagnosis medis</strong>, dan tidak menggantikan pemeriksaan dokter/tenaga kesehatan.
+          </span>
+        </label>
+
+        <div id="login-err" class="text-sm font-semibold text-rose-600 dark:text-rose-400 ${state.err ? "" : "hidden"}">
+          ${escapeHtml(state.err)}
+        </div>
+
+        <button type="button" onclick="handleLogin()" class="w-full min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-display font-bold text-base shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+          <span>Mulai Skrining</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
+          <button type="button" onclick="state.staff=true;state.err='';render()" class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 underline underline-offset-4">
+            🔐 Login Admin (Khusus Petugas Yankes)
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleLogin() {
+  if (state.staff) {
+    const role = getRadioValue("role");
+    const code = ($("#login-code")?.value || "").trim().toUpperCase();
+    if (!role) {
+      state.err = "Silakan pilih salah satu peran petugas.";
+      const errEl = $("#login-err");
+      if (errEl) { errEl.textContent = state.err; errEl.classList.remove("hidden"); }
+      return;
+    }
+    if (code !== ADMIN_CODE) {
+      state.err = "Kode akses petugas yankes salah.";
+      const errEl = $("#login-err");
+      if (errEl) { errEl.textContent = state.err; errEl.classList.remove("hidden"); }
+      return;
+    }
+    state.role = role;
+    state.userName = ROLES[role].label;
+    state.kec = $("#login-kec").value;
+    addLog(`Admin masuk sebagai ${ROLES[role].label} (${state.kec})`);
+    saveStorage();
+    showToast(`Selamat datang, ${ROLES[role].label}!`);
+    navigate(NAV_CONFIG[role][0].id);
+    return;
+  }
+
+  // Login User (Masyarakat) - Nama Saja
+  const nama = ($("#login-nama")?.value || "").trim();
+  const consent = $("#login-consent")?.checked;
+  if (!nama) {
+    state.err = "Silakan masukkan nama Anda terlebih dahulu.";
+    const errEl = $("#login-err");
+    if (errEl) { errEl.textContent = state.err; errEl.classList.remove("hidden"); }
+    return;
+  }
+  if (!consent) {
+    state.err = "Silakan centang kotak persetujuan terlebih dahulu.";
+    const errEl = $("#login-err");
+    if (errEl) { errEl.textContent = state.err; errEl.classList.remove("hidden"); }
+    return;
+  }
+
+  state.role = "warga";
+  state.userName = nama;
+  state.kec = $("#login-kec").value;
+  addLog(`User masuk: ${nama} (${state.kec})`);
+  saveStorage();
+  showToast(`Selamat datang, ${nama}!`);
+  navigate(NAV_CONFIG.warga[0].id);
+}
+
+function handleLogout() {
+  addLog("Keluar dari sesi");
+  saveStorage();
+  state.role = "";
+  state.staff = false;
+  navigate("login");
+}
+
+// --- 6. VIEW: BERANDA MASYARAKAT ---
+function viewHome() {
+  const myRecords = records.filter(r => r.own);
+  const upcoming = myRecords.filter(r => {
+    if (!r.jd) return false;
+    const diffDays = (new Date(r.jd) - new Date().setHours(0, 0, 0, 0)) / 864e5;
+    return diffDays >= -1 && diffDays <= 7;
+  });
+
+  return `
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Wilayah ${escapeHtml(state.kec)}</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Riwayat Anda: <strong>${myRecords.length}</strong></span>
+        </div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+          Halo, ${escapeHtml(state.userName || "Sahabat Sehat")}! 👋
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-5">
+          Lakukan skrining mandiri dalam waktu kurang dari 3 menit untuk mengetahui tingkat risiko hipertensi, diabetes, dan kardiovaskular.
+        </p>
+
+        ${upcoming.length ? `
+          <div class="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-start gap-3">
+            <span class="text-xl">🔔</span>
+            <div class="text-sm text-amber-900 dark:text-amber-200">
+              <strong class="block font-bold">Pengingat Jadwal Kontrol (≤ 7 Hari)</strong>
+              Anda memiliki jadwal kunjungan Puskesmas/kontrol pada tanggal: <strong>${upcoming.map(r => r.jd).join(", ")}</strong>. Cek detailnya di menu Riwayat.
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="navigate('danger')" class="sm:col-span-3 min-h-[54px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+            <span>🩺</span> Mulai Skrining Risiko PTM
+          </button>
+          <button type="button" onclick="navigate('edu')" class="sm:col-span-2 min-h-[48px] rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+            <span>🌿</span> Panduan Hidup Sehat CERDIK
+          </button>
+          <button type="button" onclick="navigate('hist')" class="min-h-[48px] rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+            <span>🗂️</span> Riwayat (${myRecords.length})
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm">
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-3">6 Langkah Pencegahan PTM (CERDIK)</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          ${CERDIK_DATA.map(c => `
+            <div onclick="navigate('edu')" class="cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 hover:border-emerald-400 transition-colors">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">${c.code}</span>
+                <span class="text-base">${c.icon}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">${c.title}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// --- 7. VIEW: SKRINING LANGKAH 1 (CEK TANDA BAHAYA / RED FLAGS) ---
+function viewDanger() {
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-2">
+          Langkah 1 dari 2 · Triase Keamanan
+        </span>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Cek Tanda Bahaya (Red Flags)</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Sebelum mengisi formulir skrining rutin, pastikan tidak ada kondisi kegawatdaruratan medis.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <p class="font-semibold text-slate-900 dark:text-white">
+          Apakah peserta skrining <span class="underline decoration-rose-500 decoration-2">saat ini</span> sedang mengalami salah satu gejala berikut?
+        </p>
+
+        <div class="space-y-2.5">
+          ${DANGER_SIGNS.map(sign => `
+            <label class="flex items-start gap-3.5 p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/40 cursor-pointer hover:border-rose-400 dark:hover:border-rose-600 transition-colors">
+              <input type="checkbox" class="dg-check w-5 h-5 mt-0.5 rounded accent-rose-600 shrink-0" value="${escapeHtml(sign)}">
+              <span class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200">${escapeHtml(sign)}</span>
+            </label>
+          `).join("")}
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          💡 Jika <strong>tidak ada</strong> gejala di atas, biarkan semua kotak kosong lalu tekan tombol <strong>Lanjut ke Formulir Skrining</strong>.
+        </div>
+
+        <button type="button" onclick="checkDangerSigns()" class="w-full min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base shadow-md shadow-emerald-600/20 transition-all">
+          Lanjut ke Formulir Skrining →
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function checkDangerSigns() {
+  state.dangerSigns = [...document.querySelectorAll(".dg-check:checked")].map(el => el.value);
+  if (state.dangerSigns.length > 0) {
+    addLog("Tanda bahaya (Red Flag) terdeteksi pada triase");
+    saveStorage();
+    navigate("emerg");
+  } else {
+    navigate("form");
+  }
+}
+
+function viewEmergency() {
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="rounded-3xl bg-rose-600 text-white p-6 sm:p-8 shadow-xl shadow-rose-600/25">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl mb-4">🚨</div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold mb-3">Segera Cari Pertolongan Medis Darurat!</h1>
+        <p class="text-rose-50 text-sm sm:text-base leading-relaxed mb-4">
+          Terdeteksi gejala tanda bahaya: <strong>${escapeHtml(state.dangerSigns.join("; "))}</strong>.
+        </p>
+        <div class="p-4 rounded-2xl bg-rose-950/40 border border-white/20 text-sm space-y-2 mb-6">
+          <p><strong>Skrining rutin dihentikan sementara.</strong></p>
+          <p>Segera bawa pasien ke <strong>Instalasi Gawat Darurat (IGD)</strong> Rumah Sakit atau Puskesmas PONED/24 Jam terdekat.</p>
+        </div>
+        <a href="tel:119" class="w-full min-h-[56px] rounded-2xl bg-white text-rose-700 hover:bg-rose-50 font-display font-extrabold text-base sm:text-lg shadow-md flex items-center justify-center gap-2.5 transition-colors">
+          <span>📞</span> Hubungi Layanan Darurat PSC 119
+        </a>
+      </div>
+      ${DISCLAIMER_HTML}
+      <button type="button" onclick="navigate('danger')" class="w-full min-h-[48px] rounded-2xl border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        ← Kembali ke Pemeriksaan Tanda Bahaya
+      </button>
+    </div>
+  `;
+}
+
+// --- 8. VIEW: SKRINING LANGKAH 2 (FORMULIR LENGKAP) ---
+function viewForm() {
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-2">
+          Langkah 2 dari 2 · Pengisian Data Klinis
+        </span>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Formulir Skrining Risiko PTM</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Isi seluruh data pengukuran dan riwayat kesehatan dengan akurat untuk kalkulasi risiko.
+        </p>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">1</span>
+          <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Data Diri &amp; Antropometri</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="f-nama" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Nama Peserta</label>
+            <input type="text" id="f-nama" value="${escapeHtml(state.role === 'warga' ? (state.userName || '') : '')}" placeholder="Masukkan nama peserta"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          ${renderNumInput("f-umur", "Usia", "(18–110 tahun)", "Contoh: 45")}
+          ${renderNumInput("f-bb", "Berat badan", "(20–300 kg)", "Contoh: 68")}
+          ${renderNumInput("f-tb", "Tinggi badan", "(100–230 cm)", "Contoh: 165")}
+          ${renderNumInput("f-lp", "Lingkar perut", "(40–200 cm)", "Contoh: 86")}
+          <div class="sm:col-span-2">
+            <label for="f-pid" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Kode peserta <span class="font-normal text-xs text-slate-500 dark:text-slate-400">(opsional, untuk memantau tren)</span></label>
+            <input type="text" id="f-pid" maxlength="12" value="${escapeHtml(state.pid || "")}" placeholder="Contoh: BGR-017" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white uppercase focus:border-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Jenis kelamin</label>
+          ${renderRadioChips("jk", [["L", "👨 Laki-laki"], ["P", "👩 Perempuan"]], "grid-cols-2")}
+        </div>
+
+        <div>
+          <label for="f-kec" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Wilayah kecamatan tempat tinggal</label>
+          <select id="f-kec" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            ${kecOpts(state.kec)}
+          </select>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">2</span>
+          <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Hasil Pemeriksaan</h2>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+            Tekanan darah <span class="font-normal text-xs text-slate-500 dark:text-slate-400">(mmHg)</span>
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <input type="number" inputmode="numeric" id="f-sis" placeholder="Sistolik (70–260)"
+                class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-500 mt-1 block">Tekanan atas (misal: 120)</span>
+            </div>
+            <div>
+              <input type="number" inputmode="numeric" id="f-dia" placeholder="Diastolik (40–150)"
+                class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-500 mt-1 block">Tekanan bawah (misal: 80)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div>
+            <label for="f-gd" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+              Kadar gula darah <span class="font-normal text-xs text-slate-500 dark:text-slate-400">(mg/dL, opsional jika diperiksa)</span>
+            </label>
+            <input type="number" inputmode="numeric" id="f-gd" placeholder="Kosongkan jika tidak diukur (misal: 105)"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <span class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Jenis pemeriksaan gula darah (wajib dipilih jika angka gula darah diisi):</span>
+            ${renderRadioChips("gj", [["p", "Puasa (≥ 8 jam)"], ["s", "Sewaktu"]], "grid-cols-2")}
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+            Pernah memeriksa tekanan darah atau gula darah dalam 1 tahun terakhir?
+          </label>
+          ${renderYesNo("rp")}
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">3</span>
+          <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Kebiasaan &amp; Gaya Hidup</h2>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Apakah merokok?</label>
+          ${renderRadioChips("rk", [["y", "Ya"], ["m", "Sudah berhenti"], ["n", "Tidak"]], "grid-cols-3")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Melakukan aktivitas fisik ≥ 30 menit hampir setiap hari?</label>
+          ${renderYesNo("ak")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Makan buah dan sayur setiap hari?</label>
+          ${renderYesNo("bs")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Sering mengonsumsi makanan asin, manis, atau berlemak berlebihan?</label>
+          ${renderYesNo("gl")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Sedang rutin minum obat tekanan darah tinggi (antihipertensi)?</label>
+          ${renderYesNo("ob")}
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">4</span>
+          <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Riwayat Kesehatan Pribadi &amp; Keluarga</h2>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Pernah dinyatakan memiliki gula darah tinggi / diabetes (termasuk saat hamil)?</label>
+          ${renderYesNo("gt")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Pernah dinyatakan menderita hipertensi oleh tenaga kesehatan?</label>
+          ${renderYesNo("rh")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Riwayat anggota keluarga dengan diabetes melitus?</label>
+          ${renderRadioChips("kd", [["0", "Tidak ada"], ["2", "Kakek, nenek, paman, bibi, sepupu"], ["1", "Orang tua, saudara kandung, anak"]], "grid-cols-1")}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">Pernah didiagnosis sakit jantung koroner atau stroke?</label>
+          ${renderYesNo("pj")}
+        </div>
+      </section>
+
+      <div id="form-err" class="hidden p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-semibold"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="navigate('danger')" class="sm:w-1/3 min-h-[52px] rounded-2xl border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          ← Kembali
+        </button>
+        <button type="button" onclick="submitScreeningForm()" class="sm:w-2/3 min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base shadow-lg shadow-emerald-600/20 transition-all">
+          Hitung &amp; Lihat Hasil Risiko →
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// --- 9. LOGIKA VALIDASI & KALKULASI KLINIS ---
+function submitScreeningForm() {
+  const data = {
+    nama: ($("#f-nama")?.value || state.userName || "").trim(),
+    umur: getNumValue("f-umur"),
+    bb: getNumValue("f-bb"),
+    tb: getNumValue("f-tb"),
+    lp: getNumValue("f-lp"),
+    sis: getNumValue("f-sis"),
+    dia: getNumValue("f-dia"),
+    gd: getNumValue("f-gd"),
+    kec: $("#f-kec").value,
+    pid: ($("#f-pid").value || "").trim().toUpperCase()
+  };
+
+  ["jk", "rk", "ak", "bs", "gl", "ob", "gt", "rh", "kd", "pj", "rp", "gj"].forEach(k => {
+    data[k] = getRadioValue(k);
+  });
+
+  let errorMsg = "";
+  if (!data.nama) {
+    errorMsg = "Nama peserta wajib diisi.";
+  }
+
+  const numericRules = [
+    ["umur", 18, 110, "Usia"],
+    ["bb", 20, 300, "Berat badan"],
+    ["tb", 100, 230, "Tinggi badan"],
+    ["lp", 40, 200, "Lingkar perut"],
+    ["sis", 70, 260, "Tekanan darah atas (sistolik)"],
+    ["dia", 40, 150, "Tekanan darah bawah (diastolik)"]
+  ];
+
+  if (!errorMsg) {
+    for (const [key, min, max, label] of numericRules) {
+      if (!(data[key] >= min && data[key] <= max)) {
+        errorMsg = `${label} wajib diisi dengan nilai antara ${min} hingga ${max}.`;
+        break;
+      }
+    }
+  }
+
+  if (!errorMsg && data.sis <= data.dia) {
+    errorMsg = "Tekanan darah sistolik harus lebih besar daripada diastolik.";
+  }
+
+  if (!errorMsg && !data.jk) {
+    errorMsg = "Silakan pilih jenis kelamin.";
+  }
+
+  if (!errorMsg) {
+    const requiredRadios = ["rk", "ak", "bs", "gl", "ob", "gt", "rh", "kd", "pj", "rp"];
+    for (const key of requiredRadios) {
+      if (!data[key]) {
+        errorMsg = "Mohon lengkapi seluruh pertanyaan pada bagian pemeriksaan, kebiasaan, dan riwayat kesehatan.";
+        break;
+      }
+    }
+  }
+
+  if (!errorMsg && !isNaN(data.gd) && !data.gj) {
+    errorMsg = "Anda mengisi angka gula darah. Silakan pilih jenis pemeriksaan gula darah (Puasa atau Sewaktu).";
+  }
+
+  if (errorMsg) {
+    const errEl = $("#form-err");
+    errEl.textContent = "⚠️ " + errorMsg;
+    errEl.classList.remove("hidden");
+    errEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  const calcResult = calculateClinicalRisk(data);
+  const prefix = state.role === "warga" ? "U-" : "K-";
+  const newId = prefix + String(records.length + 1).padStart(2, "0");
+
+  const newRecord = {
+    ...calcResult,
+    id: newId,
+    nama: data.nama,
+    kec: data.kec,
+    by: state.role === "warga" ? data.nama : ROLES[state.role].label,
+    own: state.role === "warga" ? 1 : 0,
+    rs: calcResult.lv === 3 ? 1 : 0,
+    jd: "",
+    cat: "",
+    val: 0,
+    sync: navigator.onLine ? 1 : 0,
+    sim: 0
+  };
+
+  newRecord.pid = data.pid;
+  state.pid = data.pid;
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  records.push(newRecord);
+  state.activeId = newId;
+  addLog(`Skrining selesai (${newId} - ${data.nama}) · Risiko ${RISK_LEVELS[newRecord.lv]}`);
+  saveStorage();
+  saveRecordToSupabase(newRecord);
+  showToast("Hasil skrining berhasil dihitung & disimpan!");
+  navigate("result");
+}
+
+function calculateClinicalRisk(d) {
+  const bmi = d.bb / Math.pow(d.tb / 100, 2);
+  const factors = [];
+  let findriscPoints = 0;
+  const isMale = d.jk === "L";
+
+  const addFactor = (text, weight) => {
+    findriscPoints += weight;
+    if (weight > 0) factors.push({ t: text, w: weight });
+  };
+
+  addFactor(`Usia ${d.umur} tahun`, d.umur < 45 ? 0 : d.umur < 55 ? 2 : d.umur < 65 ? 3 : 4);
+  addFactor(`IMT ${bmi.toFixed(1)} kg/m² (berat badan berlebih)`, bmi < 25 ? 0 : bmi <= 30 ? 1 : 3);
+  addFactor(
+    `Lingkar perut ${d.lp} cm`,
+    isMale ? (d.lp < 94 ? 0 : d.lp <= 102 ? 3 : 4) : (d.lp < 80 ? 0 : d.lp <= 88 ? 3 : 4)
+  );
+  addFactor("Kurang aktivitas fisik harian (< 30 menit)", d.ak === "y" ? 0 : 2);
+  addFactor("Kurang konsumsi buah dan sayur harian", d.bs === "y" ? 0 : 1);
+  addFactor("Menggunakan obat antihipertensi", d.ob === "y" ? 2 : 0);
+  addFactor("Riwayat gula darah tinggi sebelumnya", d.gt === "y" ? 5 : 0);
+  addFactor("Riwayat keluarga dengan diabetes", d.kd === "1" ? 5 : d.kd === "2" ? 3 : 0);
+
+  let dmLevel = findriscPoints < 7 ? 1 : findriscPoints < 15 ? 2 : 3;
+  const findriscLabel =
+    findriscPoints < 7 ? "Rendah" :
+    findriscPoints < 12 ? "Sedikit meningkat" :
+    findriscPoints < 15 ? "Sedang" :
+    findriscPoints < 21 ? "Tinggi" : "Sangat tinggi";
+
+  const s = d.sis;
+  const di = d.dia;
+  const tdLabel =
+    (s >= 180 || di >= 110) ? "Hipertensi derajat 3" :
+    (s >= 160 || di >= 100) ? "Hipertensi derajat 2" :
+    (s >= 140 || di >= 90) ? "Hipertensi derajat 1" :
+    (s >= 130 || di >= 85) ? "Normal tinggi" :
+    (s >= 120 || di >= 80) ? "Normal" : "Optimal";
+
+  const htLevel = (s >= 140 || di >= 90) ? 3 : (s >= 130 || di >= 85) ? 2 : 1;
+
+  if (htLevel > 1) {
+    factors.push({ t: `Tekanan darah ${s}/${di} mmHg (${tdLabel})`, w: htLevel === 3 ? 5 : 2 });
+  }
+  if (d.rh === "y") factors.push({ t: "Riwayat hipertensi terdiagnosis", w: 3 });
+  if (d.rk === "y") factors.push({ t: "Perokok aktif", w: 3 });
+  if (d.pj === "y") factors.push({ t: "Riwayat sakit jantung atau stroke", w: 6 });
+  if (d.gl === "y") factors.push({ t: "Konsumsi asin, manis, atau berlemak berlebihan", w: 1 });
+
+  const kvLevel = d.pj === "y" ? 3 : 0;
+  factors.sort((a, b) => b.w - a.w);
+
+  let glucoseNote = "";
+  if (!isNaN(d.gd)) {
+    const jenisText = d.gj === "p" ? "puasa" : "sewaktu";
+    glucoseNote = `Gula darah ${d.gd} mg/dL (${jenisText}) merupakan informasi tambahan.`;
+    const isHighGd = d.gj === "p" ? d.gd >= 126 : d.gd >= 200;
+    if (!isHighGd && d.gj === "p" && d.gd >= 100) dmLevel = Math.max(dmLevel, 2);
+    if (isHighGd) {
+      dmLevel = 3;
+      factors.push({ t: `Gula darah ${d.gd} mg/dL (${jenisText}) di atas ambang diagnostik`, w: 5 });
+      factors.sort((a, b) => b.w - a.w);
+      glucoseNote += " Nilainya tergolong tinggi, segera periksakan diri ke Puskesmas.";
+    }
+  }
+
+  const tags = [];
+  if (htLevel > 1) tags.push("HT");
+  if (dmLevel > 1) tags.push("DM");
+  if (kvLevel > 1) tags.push("KV");
+
+  return {
+    ht: htLevel,
+    dm: dmLevel,
+    kv: kvLevel,
+    lv: Math.max(htLevel, dmLevel, kvLevel),
+    fp: findriscPoints,
+    fl: findriscLabel,
+    tl: tdLabel + (d.ob === "y" ? (htLevel > 1 ? " · belum terkontrol meski minum obat" : " · terkontrol dengan obat") : ""),
+    bmi,
+    gn: glucoseNote,
+    F: factors.slice(0, 4),
+    t: tags,
+    urg: (s >= 180 || di >= 110),
+    sis: s,
+    dia: di,
+    gd: isNaN(d.gd) ? null : d.gd,
+    ts: Date.now()
+  };
+}
+
+// --- 10. VIEW: HASIL SKRINING ---
+function saveReminderDate(id) {
+  const r = records.find(x => x.id === id);
+  const dateInput = $(`#jd-${id}`);
+  if (!r || !dateInput || !dateInput.value) return;
+  r.jd = dateInput.value;
+  addLog(`Atur jadwal kontrol ${id} (${r.jd})`);
+  saveStorage();
+  saveRecordToSupabase(r);
+  showToast(`Pengingat jadwal kontrol (${r.jd}) disimpan!`);
+  render();
+}
+
+function viewResultBase() {
+  const r = records.find(x => x.id === state.activeId);
+  if (!r) return `<div class="p-6 bg-white rounded-2xl">Data hasil tidak ditemukan.</div>`;
+
+  const L = r.lv;
+  const defaultDays = L === 3 ? 7 : L === 2 ? 60 : 180;
+  const defaultDate = new Date(Date.now() + defaultDays * 864e5).toISOString().slice(0, 10);
+
+  const recommendations = [
+    ["Terapkan perilaku hidup bersih dan sehat sesuai panduan CERDIK.", "Lakukan pemeriksaan tekanan darah, gula darah, dan lingkar perut secara berkala setiap 6–12 bulan.", "Ikuti kegiatan Posbindu PTM secara rutin di lingkungan tempat tinggal Anda."],
+    ["Mulai perbaiki pola makan (kurangi gula, garam, lemak) dan tingkatkan aktivitas fisik secara bertahap.", "Lakukan pemeriksaan ulang sesuai jadwal kontrol yang direkomendasikan di bawah.", "Konsultasikan hasil skrining ini dengan kader kesehatan atau petugas Puskesmas bila diperlukan."],
+    ["Segera lakukan pemeriksaan lanjutan ke Puskesmas terdekat dengan membawa kode/catatan hasil skrining ini.", "Tetapkan jadwal kunjungan Puskesmas di bawah ini. Petugas kesehatan akan memantau status rujukan Anda.", "Jangan mengubah dosis atau menghentikan obat rutin tanpa arahan langsung dari dokter."]
+  ][L - 1];
+
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Hasil Skrining Risiko PTM</h1>
+        <span class="px-3 py-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+          ID: ${escapeHtml(r.id)}
+        </span>
+      </div>
+
+      ${r.urg ? `
+        <div class="rounded-2xl bg-rose-600 text-white p-5 shadow-lg shadow-rose-600/20 flex items-start gap-3.5">
+          <span class="text-2xl">⚠️</span>
+          <div class="text-sm leading-relaxed">
+            <strong class="block font-display text-base font-extrabold mb-1">Tekanan Darah Sangat Tinggi (Krisis Hipertensi)</strong>
+            Segera periksakan diri ke Puskesmas atau Instalasi Gawat Darurat (IGD) hari ini.
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 text-center shadow-sm space-y-2.5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Tingkat Risiko Tertinggi
+        </p>
+        <div class="py-1">${renderRiskBadge(L, true)}</div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          ${r.nama ? `Peserta: <strong>${escapeHtml(r.nama)}</strong> · ` : ""}Wilayah: <strong>${escapeHtml(r.kec)}</strong>
+          ${r.sync ? "" : ' · <span class="text-amber-600 font-semibold">Menunggu sinkronisasi offline</span>'}
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm divide-y divide-slate-100 dark:divide-slate-800">
+        <div class="pb-3.5 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Hipertensi</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${escapeHtml(r.tl)}</p>
+          </div>
+          ${renderRiskBadge(r.ht)}
+        </div>
+
+        <div class="py-3.5 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Diabetes Melitus</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Skor FINDRISC: <strong>${r.fp} poin</strong> (${escapeHtml(r.fl)})</p>
+          </div>
+          ${renderRiskBadge(r.dm)}
+        </div>
+
+        <div class="pt-3.5 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Penyakit Kardiovaskular</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              ${r.kv ? "Sudah memiliki riwayat penyakit jantung/stroke" : "Penilaian valid belum dapat dilakukan pada prototipe ini"}
+            </p>
+          </div>
+          ${renderRiskBadge(r.kv)}
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Faktor Risiko Dominan</h3>
+        ${r.F && r.F.length ? `
+          <ul class="space-y-2">
+            ${r.F.map(f => `
+              <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <span class="w-2 h-2 rounded-full bg-amber-500 mt-2 shrink-0"></span>
+                <span>${escapeHtml(f.t)}</span>
+              </li>
+            `).join("")}
+          </ul>
+        ` : `<p class="text-sm text-slate-600 dark:text-slate-400">Tidak ditemukan faktor risiko klinis yang menonjol.</p>`}
+        
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Indeks Massa Tubuh (IMT): <strong class="text-slate-700 dark:text-slate-200">${r.bmi.toFixed(1)} kg/m²</strong>. ${escapeHtml(r.gn)}
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Rekomendasi Tindak Lanjut</h3>
+        <ul class="space-y-2">
+          ${recommendations.map(item => `
+            <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+              <span>${escapeHtml(item)}</span>
+            </li>
+          `).join("")}
+        </ul>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <label for="jd-${r.id}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+            ${L === 3 ? "Atur Jadwal Kunjungan ke Puskesmas" : "Atur Jadwal Kontrol Ulang"}
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="date" id="jd-${r.id}" value="${r.jd || defaultDate}"
+              class="flex-1 min-h-[48px] px-3.5 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+            <button type="button" onclick="saveReminderDate('${r.id}')" class="min-h-[48px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors">
+              Simpan Pengingat
+            </button>
+          </div>
+          ${r.jd ? `
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+              🔔 Pengingat tersimpan untuk tanggal <strong>${r.jd}</strong> · Status rujukan saat ini: <strong>${REFERRAL_STATUS[r.rs]}</strong>.
+            </div>
+          ` : ""}
+        </div>
+      </div>
+
+      ${DISCLAIMER_HTML}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" onclick="navigate('edu')" class="min-h-[48px] rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold text-sm transition-colors">
+          🌿 Edukasi CERDIK &amp; Puskesmas
+        </button>
+        <button type="button" onclick="navigate('danger')" class="min-h-[48px] rounded-2xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-colors">
+          🩺 Skrining Lagi
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// --- 11. VIEW: RIWAYAT MASYARAKAT (HANYA MILIK SENDIRI) ---
+function viewHistoryBase() {
+  const myRecords = records.filter(r => r.own).slice().reverse();
+
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Riwayat &amp; Jadwal Kontrol</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Daftar hasil skrining Anda pada perangkat ini.</p>
+        </div>
+        <button type="button" onclick="navigate('danger')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          + Skrining Baru
+        </button>
+      </div>
+
+      ${myRecords.length ? `
+        <div class="space-y-3.5">
+          ${myRecords.map(r => `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-base text-slate-900 dark:text-white">${escapeHtml(r.nama || r.id)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(r.id)}</span>
+                  ${renderDiseaseTags(r)}
+                </div>
+                ${renderRiskBadge(r.lv)}
+              </div>
+
+              <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                <span>Wilayah: <strong>${escapeHtml(r.kec)}</strong></span>
+                <span>Status Rujukan: <strong class="text-slate-800 dark:text-slate-200">${REFERRAL_STATUS[r.rs]}</strong></span>
+                ${r.jd ? `<span class="text-emerald-700 dark:text-emerald-400 font-semibold">📅 Kontrol: ${r.jd}</span>` : ""}
+              </div>
+
+              ${r.cat ? `
+                <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm text-sky-900 dark:text-sky-200">
+                  <strong class="block font-bold mb-0.5">💬 Catatan Petugas Puskesmas:</strong>
+                  ${escapeHtml(r.cat)}
+                </div>
+              ` : ""}
+
+              <div class="pt-1">
+                <button type="button" onclick="state.activeId='${r.id}'; navigate('result')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors">
+                  Lihat Rincian &amp; Atur Jadwal →
+                </button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-8 text-center space-y-3">
+          <div class="text-4xl">📋</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Belum Ada Riwayat Skrining</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+            Anda belum pernah melakukan skrining pada perangkat ini. Mulai skrining sekarang untuk memantau risiko kesehatan Anda.
+          </p>
+          <button type="button" onclick="navigate('danger')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
+            Mulai Skrining Sekarang
+          </button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// --- 12. VIEW: EDUKASI CERDIK & PUSKESMAS ---
+function viewEducationBase() {
+  const filterKec = state.pkmFilter || "";
+  const filteredPkm = PUSKESMAS_LIST.filter(p => !filterKec || p.kec === filterKec);
+
+  return `
+    <div class="space-y-6">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Edukasi Pencegahan PTM (CERDIK)</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Panduan praktis Kementerian Kesehatan RI untuk mencegah dan mengendalikan Penyakit Tidak Menular.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${CERDIK_DATA.map(c => `
+          <article class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+                  ${c.code}
+                </span>
+                <div>
+                  <h2 class="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span>${c.icon}</span> <span>${c.title}</span>
+                  </h2>
+                </div>
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${c.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+              <p><strong class="text-emerald-700 dark:text-emerald-400">💡 Tips:</strong> ${c.tips}</p>
+              <p><strong class="text-slate-700 dark:text-slate-300">📌 Contoh:</strong> ${c.example}</p>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">🏥 Direktori Puskesmas Kota &amp; Kabupaten Bogor</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Filter berdasarkan kecamatan untuk menemukan fasilitas rujukan terdekat.</p>
+          </div>
+          <select onchange="state.pkmFilter=this.value; render()" class="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-medium text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none">
+            <option value="">Semua Kecamatan (Kota & Kabupaten Bogor)</option>
+            ${kecOpts(filterKec, "Kec. ")}
+          </select>
+        </div>
+
+        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+          ${filteredPkm.length ? filteredPkm.map(p => `
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(p.name)}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.info)}</p>
+              </div>
+              <span class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shrink-0">
+                ${escapeHtml(p.kec)}
+              </span>
+            </div>
+          `).join("") : `<p class="py-4 text-sm text-slate-500">Belum ada data Puskesmas untuk wilayah ini.</p>`}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// --- 13. VIEW: DAFTAR WARGA (ADMIN - KADER POSBINDU) ---
+function syncOfflineData() {
+  if (!navigator.onLine) {
+    showToast("Perangkat masih offline. Hubungkan ke internet untuk sinkronisasi.", "error");
+    return;
+  }
+  let count = 0;
+  records.forEach(r => { if (!r.sync) { r.sync = 1; count++; } });
+  addLog(`Sinkronisasi ${count} data skrining offline`);
+  saveStorage();
+  showToast(`${count} data berhasil disinkronkan!`);
+  render();
+}
+
+function viewWarga() {
+  const areaRecords = records.filter(r => r.kec === state.kec);
+  const pendingCount = records.filter(r => !r.sync).length;
+  const filtered = state.wargaFilter === "high" ? areaRecords.filter(r => r.lv === 3) : areaRecords;
+
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Daftar Warga · ${escapeHtml(state.kec)}</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Hasil pencatatan Posbindu PTM &amp; skrining mandiri di wilayah kerja Anda.</p>
+        </div>
+        <button type="button" onclick="navigate('danger')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          + Skrining Warga
+        </button>
+      </div>
+
+      ${pendingCount > 0 ? `
+        <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-sm text-amber-900 dark:text-amber-200">
+            <strong>⏳ ${pendingCount} data tersimpan lokal (offline)</strong> dan menunggu sinkronisasi.
+          </div>
+          <button type="button" onclick="syncOfflineData()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition-colors">
+            Sinkronkan Sekarang
+          </button>
+        </div>
+      ` : ""}
+
+      ${SIM_BANNER_HTML}
+
+      <div class="flex gap-2">
+        <button type="button" onclick="state.wargaFilter='all'; render()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${state.wargaFilter === 'all' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">
+          Semua Warga (${areaRecords.length})
+        </button>
+        <button type="button" onclick="state.wargaFilter='high'; render()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${state.wargaFilter === 'high' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">
+          Risiko Tinggi (${areaRecords.filter(r => r.lv === 3).length})
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl divide-y divide-slate-100 dark:divide-slate-800 shadow-sm overflow-hidden">
+        ${filtered.length ? filtered.map(r => `
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display font-bold text-base text-slate-900 dark:text-white">${escapeHtml(r.nama ? `${r.nama} (${r.id})` : r.id)}</span>
+                ${renderDiseaseTags(r)}
+                ${r.sync ? "" : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-semibold">Belum sinkron</span>'}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Status Rujukan: <strong class="text-slate-700 dark:text-slate-300">${REFERRAL_STATUS[r.rs]}</strong>
+                ${r.jd ? ` · Jadwal: ${r.jd}` : ""}
+              </p>
+            </div>
+            <div class="shrink-0 flex items-center gap-2">
+              ${renderRiskBadge(r.lv)}
+            </div>
+          </div>
+        `).join("") : `<div class="p-8 text-center text-sm text-slate-500">Tidak ada data warga pada filter ini.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+// --- 14. VIEW: DASHBOARD (ADMIN ONLY) ---
+function viewDashboard() {
+  const isDinkes = state.role === "dinkes";
+  const scopeData = isDinkes ? records : records.filter(r => r.kec === state.kec);
+  const total = scopeData.length;
+  const denom = total || 1;
+
+  const counts = [0, 0, 0, 0];
+  scopeData.forEach(r => counts[r.lv]++);
+
+  const highRiskList = scopeData.filter(r => r.lv === 3);
+  const followedUpCount = highRiskList.filter(r => r.rs >= 2).length;
+  const needActionCount = scopeData.filter(r => r.rs === 1 || r.rs === 4).length;
+  const followUpPct = highRiskList.length ? Math.round((followedUpCount / highRiskList.length) * 100) : 0;
+
+  const pLow = (counts[1] / denom) * 100;
+  const pMed = pLow + (counts[2] / denom) * 100;
+  const donutGradient = total > 0
+    ? `conic-gradient(#10b981 0% ${pLow}%, #f59e0b ${pLow}% ${pMed}%, #e11d48 ${pMed}% 100%)`
+    : `conic-gradient(#cbd5e1 0% 100%)`;
+
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+            Dashboard ${ROLES[state.role].label}
+          </h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Cakupan Wilayah: <strong>${isDinkes ? "Seluruh Kota & Kab. Bogor" : "Kecamatan " + state.kec}</strong>
+          </p>
+        </div>
+      </div>
+
+      ${SIM_BANNER_HTML}
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Skrining</span>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${total}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Risiko Tinggi</span>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${highRiskList.length}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Tindak Lanjut</span>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">${needActionCount}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Rujukan Ditindaklanjuti</span>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${followUpPct}%</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-4">Distribusi Tingkat Risiko</h2>
+          <div class="relative w-36 h-36 mx-auto my-2 rounded-full flex items-center justify-center shadow-inner" style="background: ${donutGradient}">
+            <div class="w-24 h-24 rounded-full bg-white dark:bg-slate-900 flex flex-col items-center justify-center">
+              <span class="font-display font-extrabold text-xl text-slate-900 dark:text-white">${total}</span>
+              <span class="text-[11px] text-slate-500">Peserta</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-4 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-medium">
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i> Rendah (${counts[1]})</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i> Sedang (${counts[2]})</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i> Tinggi (${counts[3]})</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-3">Status Rujukan (Kelompok Risiko Tinggi)</h2>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${REFERRAL_STATUS.map((label, idx) => {
+              const val = highRiskList.filter(r => r.rs === idx).length;
+              const barColor = idx >= 2 && idx <= 3 ? "bg-emerald-500" : idx === 1 || idx === 4 ? "bg-amber-500" : "bg-slate-400";
+              return renderHorizontalBar(label, val, highRiskList.length || 1, barColor);
+            }).join("")}
+          </div>
+        </div>
+      </div>
+
+      ${isDinkes ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-3">Risiko Sedang/Tinggi per Penyakit</h2>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${renderHorizontalBar("Hipertensi", scopeData.filter(r => r.ht > 1).length, denom, "bg-rose-500")}
+              ${renderHorizontalBar("Diabetes Melitus", scopeData.filter(r => r.dm > 1).length, denom, "bg-amber-500")}
+              ${renderHorizontalBar("Kardiovaskular", scopeData.filter(r => r.kv > 1).length, denom, "bg-purple-500")}
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-3">Kasus Risiko Tinggi per Kecamatan</h2>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${KECAMATAN_LIST.filter(k => records.some(r => r.kec === k && r.lv === 3)).map(k => {
+                const cnt = records.filter(r => r.kec === k && r.lv === 3).length;
+                return renderHorizontalBar(k, cnt, highRiskList.length || 1, "bg-rose-600");
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Prioritas Warga Risiko Tinggi (${highRiskList.length})</h2>
+            ${state.role === "nakes" ? `<button type="button" onclick="navigate('ruj')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Kelola Rujukan →</button>` : ""}
+          </div>
+          ${highRiskList.length ? `
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${highRiskList.map(r => `
+                <div class="py-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(r.nama ? `${r.nama} (${r.id})` : r.id)}</span>
+                      ${renderDiseaseTags(r)}
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Status: ${REFERRAL_STATUS[r.rs]}</p>
+                  </div>
+                  ${renderRiskBadge(r.lv)}
+                </div>
+              `).join("")}
+            </div>
+          ` : `<p class="text-sm text-slate-500 py-2">Tidak ada warga berisiko tinggi di wilayah ini.</p>`}
+        </div>
+      `}
+
+      ${DISCLAIMER_HTML}
+    </div>
+  `;
+}
+
+// --- 15. VIEW: MANAJEMEN RUJUKAN (ADMIN - PETUGAS PUSKESMAS) ---
+function updateReferralField(id, field, value) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  r[field] = (field === "val" || field === "rs") ? Number(value) : value;
+  addLog(`Pembaruan rujukan ${id} (${field})`);
+  saveStorage();
+  saveRecordToSupabase(r);
+  showToast(`Data rujukan ${id} diperbarui`);
+}
+
+function viewReferralsBase() {
+  const areaReferrals = records.filter(r => r.kec === state.kec && (r.lv === 3 || r.rs > 0)).filter(refMatch).sort((a, b) => refPrio(b) - refPrio(a));
+
+  return `
+    <div class="space-y-5">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Manajemen Rujukan · ${escapeHtml(state.kec)}</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400">Validasi hasil skrining, perbarui status kunjungan, dan catat tindak lanjut klinis.</p>
+      </div>
+
+      ${SIM_BANNER_HTML}
+
+      ${areaReferrals.length ? `
+        <div class="space-y-4">
+          ${areaReferrals.map(r => `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-extrabold text-lg text-slate-900 dark:text-white">${escapeHtml(r.nama ? `${r.nama} (${r.id})` : r.id)}</span>
+                  ${renderDiseaseTags(r)}
+                </div>
+                ${renderRiskBadge(r.lv)}
+              </div>
+
+              <label class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 cursor-pointer">
+                <input type="checkbox" ${r.val ? "checked" : ""} onchange="updateReferralField('${r.id}', 'val', this.checked ? 1 : 0)"
+                  class="w-5 h-5 rounded accent-emerald-600">
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Data skrining telah diverifikasi &amp; divalidasi petugas</span>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Status Rujukan</label>
+                  <select onchange="updateReferralField('${r.id}', 'rs', this.value)"
+                    class="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-medium text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+                    ${REFERRAL_STATUS.map((st, idx) => `<option value="${idx}" ${idx === r.rs ? "selected" : ""}>${st}</option>`).join("")}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Jadwal Pemeriksaan Puskesmas</label>
+                  <input type="date" value="${r.jd || ""}" onchange="updateReferralField('${r.id}', 'jd', this.value)"
+                    class="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Catatan Tindak Lanjut</label>
+                <input type="text" value="${escapeHtml(r.cat || "")}" placeholder="Contoh: TD terkontrol 130/80, edukasi diet rendah garam"
+                  list="tpl-cat" onchange="updateReferralField('${r.id}', 'cat', this.value)"
+                  class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-8 text-center text-sm text-slate-500">
+          Tidak ada daftar rujukan aktif di wilayah ${escapeHtml(state.kec)}.
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// --- 16. VIEW: LOG AKTIVITAS (ADMIN - DINAS KESEHATAN) ---
+function viewLogs() {
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Log Aktivitas Sistem</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Rekam jejak interaksi penggunaan aplikasi pada sesi lokal.</p>
+        </div>
+        <button type="button" onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold transition-colors">
+          🔄 Reset Data Simulasi
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl divide-y divide-slate-100 dark:divide-slate-800 shadow-sm overflow-hidden">
+        ${logs.length ? logs.map(item => `
+          <div class="p-4 flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.action)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Peran: ${escapeHtml(item.user)}</p>
+            </div>
+            <span class="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">${escapeHtml(item.time)}</span>
+          </div>
+        `).join("") : `<div class="p-8 text-center text-sm text-slate-500">Belum ada catatan aktivitas.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+// --- 17. MODAL RESET DATA ---
+function openResetModal() {
+  const modal = $("#reset-modal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeResetModal() {
+  const modal = $("#reset-modal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function confirmResetData() {
+  records = getInitialRecords();
+  logs = [];
+  addLog("Data simulasi dikembalikan ke kondisi awal (SIM-01 s.d. SIM-12)");
+  saveStorage();
+  closeResetModal();
+  showToast("Data simulasi berhasil direset!");
+  render();
+}
+
+// --- 18. RENDER SHELL & NAVIGATION ---
+function updateConnectionStatus() {
+  const online = navigator.onLine;
+  const badge = $("#conn-badge");
+  const dot = $("#conn-dot");
+  const text = $("#conn-text");
+
+  if (!badge) return;
+  if (online) {
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800";
+    dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+    text.textContent = "Online";
+  } else {
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800";
+    dot.className = "w-2 h-2 rounded-full bg-amber-500";
+    text.textContent = "Offline";
+  }
+}
+
+function renderNavigation() {
+  const navShell = $("#nav-shell");
+  const mainWrapper = $("#main-wrapper");
+  const rolePill = $("#role-pill");
+
+  if (!state.role) {
+    navShell.innerHTML = "";
+    mainWrapper.classList.remove("lg:pl-64");
+    rolePill.classList.add("hidden");
+    return;
+  }
+
+  mainWrapper.classList.add("lg:pl-64");
+  const displayName = state.role === "warga" && state.userName ? state.userName : ROLES[state.role].label;
+  rolePill.textContent = `${ROLES[state.role].icon} ${displayName}`;
+  rolePill.classList.remove("hidden");
+
+  const activeGroup = VIEW_GROUP[state.view] || state.view;
+  const items = NAV_CONFIG[state.role];
+
+  navShell.innerHTML = `
+    <aside class="hidden lg:flex flex-col fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-40">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm">🌿</div>
+        <div>
+          <span class="font-display font-extrabold text-base text-slate-900 dark:text-white block leading-none">FITGUARD</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Kota &amp; Kab. Bogor</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-4">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="text-xs text-slate-500 dark:text-slate-400">${state.role === "warga" ? "Pengguna" : "Admin Yankes"}</div>
+          <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5 truncate">${ROLES[state.role].icon} ${escapeHtml(displayName)}</div>
+          <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">📍 ${escapeHtml(state.kec)}</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 space-y-1">
+        ${items.map(item => {
+          const isActive = activeGroup === item.id;
+          return `
+            <button type="button" onclick="navigate('${item.id}')"
+              class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all ${isActive
+                ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/20"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}">
+              <span class="text-lg">${item.icon}</span>
+              <span>${item.label}</span>
+            </button>
+          `;
+        }).join("")}
+      </nav>
+
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+        ${state.role !== "warga" ? `
+        <button type="button" onclick="openResetModal()"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <span>🔄</span>
+          <span>Reset Data Simulasi</span>
+        </button>` : ""}
+        <button type="button" onclick="handleLogout()"
+          class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+          <span class="text-lg">🚪</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 nav-bottom">
+      <div class="flex items-stretch justify-around">
+        ${items.map(item => {
+          const isActive = activeGroup === item.id;
+          return `
+            <button type="button" onclick="navigate('${item.id}')"
+              class="flex-1 py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${isActive
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-slate-500 dark:text-slate-400"}">
+              <span class="text-xl leading-none">${item.icon}</span>
+              <span>${item.label}</span>
+            </button>
+          `;
+        }).join("")}
+        <button type="button" onclick="handleLogout()"
+          class="flex-1 py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+          <span class="text-xl leading-none">🚪</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </nav>
+  `;
+}
+
+function render() {
+  updateConnectionStatus();
+  renderNavigation();
+
+  const viewMap = {
+    login: viewLogin,
+    home: viewHome,
+    danger: viewDanger,
+    emerg: viewEmergency,
+    form: viewForm,
+    result: viewResult,
+    hist: viewHistory,
+    edu: viewEducation,
+    warga: viewWarga,
+    dash: viewDashboard,
+    ruj: viewReferrals,
+    log: viewLogs,
+    track: viewTracker,
+    peta: viewPeta,
+    visit: viewVisit,
+    ulasan: viewUlasan
+  };
+
+  const appContainer = $("#app");
+  const renderFn = viewMap[state.view] || viewLogin;
+  appContainer.innerHTML = renderFn();
+  if (state.view === "form") restoreDraft();
+}
+
+// --- 20. FITUR TAMBAHAN ---
+const TRACK_KEY = "fitguard_track_v1", DRAFT_KEY = "fitguard_draft_v1";
+const CARD = "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-sm";
+const INP = "w-full min-h-[44px] px-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none";
+const BTN = "min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors";
+
+function saveDraft() {
+  if (state.view !== "form") return;
+  const d = {};
+  document.querySelectorAll("#app input[type=number],#app input[type=text],#app select").forEach(e => { if (e.id) d[e.id] = e.value; });
+  document.querySelectorAll("#app input[type=radio]:checked").forEach(e => { d["r:" + e.name] = e.value; });
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d) return;
+    for (const [k, v] of Object.entries(d)) {
+      if (k.startsWith("r:")) { const el = document.querySelector(`input[name="${k.slice(2)}"][value="${v}"]`); if (el) el.checked = true; }
+      else { const el = document.getElementById(k); if (el) el.value = v; }
+    }
+  } catch (e) {}
+}
+document.addEventListener("input", saveDraft);
+document.addEventListener("change", saveDraft);
+
+const TRACK_ITEMS = [
+  ["gula", "Gula", "sdm", "≤ 4", 4, "max"], ["garam", "Garam", "sdt", "≤ 1", 1, "max"],
+  ["lemak", "Minyak/lemak", "sdm", "≤ 5", 5, "max"], ["sayur", "Sayur & buah", "porsi", "≥ 5", 5, "min"],
+  ["aktif", "Aktivitas fisik", "menit", "≥ 30", 30, "min"], ["tidur", "Tidur", "jam", "≥ 7", 7, "min"]
+];
+const LEVEL_NAMES = ["Pemula Sehat", "Penjaga Sehat", "Pejuang CERDIK", "Pahlawan PTM"];
+const dKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function loadTrack() { try { return JSON.parse(localStorage.getItem(TRACK_KEY) || "{}"); } catch (e) { return {}; } }
+function trackMet(day) {
+  return TRACK_ITEMS.filter(([k, , , , t, m]) => day && day[k] !== undefined && (m === "max" ? day[k] <= t : day[k] >= t)).length;
+}
+function saveTrackDay() {
+  const t = loadTrack(), day = {};
+  TRACK_ITEMS.forEach(([k]) => { const v = getNumValue("tk-" + k); if (!isNaN(v) && v >= 0) day[k] = v; });
+  t[dKey(new Date())] = day;
+  try { localStorage.setItem(TRACK_KEY, JSON.stringify(t)); } catch (e) {}
+  showToast("Catatan hari ini tersimpan!");
+  render();
+}
+function viewTrackerBase() {
+  const t = loadTrack(), today = t[dKey(new Date())] || {}, met = trackMet(today);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return [d, trackMet(t[dKey(d)])]; });
+  let streak = 0;
+  for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (trackMet(t[dKey(d)]) >= 4) streak++; else if (i > 0) break; }
+  const poin = Object.values(t).reduce((s, d) => s + trackMet(d) * 10, 0);
+  const lv = Math.min(3, Math.floor(poin / 150)), prog = lv === 3 ? 100 : Math.round((poin % 150) / 150 * 100);
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-6">
+        <p class="text-xs font-semibold text-emerald-100">Level ${lv + 1} · ${LEVEL_NAMES[lv]}</p>
+        <h1 class="font-display text-2xl font-extrabold mt-1">Pelacak Hidup Sehat</h1>
+        <div class="mt-3 h-3 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-amber-300" style="width:${prog}%"></div></div>
+        <p class="text-xs text-emerald-50 mt-2">⭐ ${poin} poin · 🔥 Streak ${streak} hari · Hari ini ${met}/6 tercapai</p>
+      </div>
+      <div class="${CARD} space-y-3">
+        <h2 class="font-display font-bold text-base">Catatan Hari Ini</h2>
+        <div class="grid grid-cols-2 gap-3">
+          ${TRACK_ITEMS.map(([k, n, u, tg, tv, m]) => {
+            const v = today[k], ok = v !== undefined && (m === "max" ? v <= tv : v >= tv);
+            return `<div><label for="tk-${k}" class="block text-xs font-semibold mb-1">${n} (${u}) <span class="font-normal text-slate-500">${tg}</span> ${v === undefined ? "" : ok ? "✅" : "⚠️"}</label>
+              <input type="number" inputmode="decimal" min="0" step="any" id="tk-${k}" value="${v ?? ""}" class="${INP}"></div>`;
+          }).join("")}
+        </div>
+        <button type="button" onclick="saveTrackDay()" class="${BTN} w-full">Simpan Catatan Hari Ini</button>
+      </div>
+      <div class="${CARD}">
+        <h2 class="font-display font-bold text-base mb-3">7 Hari Terakhir</h2>
+        <div class="flex items-end justify-between gap-2 h-24">
+          ${days.map(([d, n]) => `<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-lg ${n >= 4 ? "bg-emerald-500" : n > 0 ? "bg-amber-400" : "bg-slate-200 dark:bg-slate-700"}" style="height:${Math.max(6, n / 6 * 72)}px"></div><span class="text-[10px] text-slate-500">${d.toLocaleDateString("id-ID", { weekday: "short" })}</span></div>`).join("")}
+        </div>
+      </div>
+      ${DISCLAIMER_HTML}
+    </div>`;
+}
+
+function spark(vals, label, unit, color) {
+  if (vals.length < 2) return "";
+  const W = 300, H = 72, p = 10, mn = Math.min(...vals), rg = (Math.max(...vals) - mn) || 1;
+  const pts = vals.map((v, i) => [p + i * (W - 2 * p) / (vals.length - 1), H - p - (v - mn) / rg * (H - 2 * p)]);
+  const d = vals[vals.length - 1] - vals[0];
+  return `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+    <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${label}</span><span class="font-bold">${+vals[vals.length - 1].toFixed(1)} ${unit} <span class="font-normal text-slate-500">(${d > 0 ? "+" : ""}${d.toFixed(1)})</span></span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-16"><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(q => q.join(",")).join(" ")}"/>${pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${color}"/>`).join("")}</svg></div>`;
+}
+function trendCard() {
+  const mine = records.filter(r => r.own), P = r => r.pid || "(tanpa kode)";
+  if (!mine.length) return "";
+  const pids = [...new Set(mine.map(P))], cur = pids.includes(state.trendPid) ? state.trendPid : pids[pids.length - 1];
+  const ser = mine.filter(r => P(r) === cur);
+  const bp = ser.filter(r => r.sis);
+  return `<div class="max-w-2xl mx-auto mt-5 no-print ${CARD} space-y-3">
+    <div class="flex items-center justify-between gap-2"><h2 class="font-display font-bold text-base">📈 Tren Kesehatan</h2>
+      <select onchange="state.trendPid=this.value;render()" class="${INP} !w-auto text-sm">${pids.map(p => `<option ${p === cur ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}</select></div>
+    ${ser.length < 2 ? `<p class="text-sm text-slate-500">Butuh minimal 2 skrining dengan kode peserta yang sama untuk menampilkan tren.</p>` : `
+      <div class="grid sm:grid-cols-3 gap-3">${spark(bp.map(r => r.sis), "Sistolik", "mmHg", "#e11d48")}${spark(ser.map(r => r.bmi), "IMT", "kg/m²", "#059669")}${spark(ser.map(r => r.fp), "Skor FINDRISC", "poin", "#d97706")}</div>`}
+  </div>`;
+}
+function viewHistory() { return viewHistoryBase() + trendCard(); }
+
+function viewResult() {
+  return viewResultBase() + `<div class="max-w-2xl mx-auto mt-4 no-print"><button type="button" onclick="window.print()" class="${BTN} w-full">🖨️ Cetak / Simpan PDF Ringkasan</button></div>`;
+}
+
+function refMatch(r) {
+  const q = (state.rujQ || "").trim().toLowerCase(), t = state.rujTag || "";
+  if (q && !r.id.toLowerCase().includes(q) && !(r.nama || "").toLowerCase().includes(q)) return false;
+  if (t === "belum") return !r.val;
+  if (t === "putus") return overdue(r);
+  return !t || (r.t || []).includes(t);
+}
+function refToolbarBase() {
+  if (state.role !== "nakes") return "";
+  const opts = [["", "Semua"], ["HT", "Hipertensi"], ["DM", "Diabetes"], ["KV", "Kardiovaskular"], ["belum", "Belum divalidasi"], ["putus", "Putus kontrol"]];
+  return `<div class="no-print mb-4 flex flex-col sm:flex-row gap-2.5">
+    <input type="search" value="${escapeHtml(state.rujQ || "")}" placeholder="Cari nama atau ID" onchange="state.rujQ=this.value;render()" class="${INP} flex-1">
+    <select onchange="state.rujTag=this.value;render()" class="${INP} sm:!w-auto">${opts.map(([v, l]) => `<option value="${v}" ${(state.rujTag || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <button type="button" onclick="exportCSV()" class="${BTN}">⬇️ Ekspor CSV</button></div>`;
+}
+function viewReferrals() { return refToolbar() + viewReferralsBase(); }
+
+function exportCSV() {
+  const sc = state.role === "dinkes" ? records : records.filter(r => r.kec === state.kec);
+  const H = ["id", "nama", "kecamatan", "risiko", "hipertensi", "diabetes", "kardiovaskular", "skor_findrisc", "sistolik", "diastolik", "imt", "status_rujukan", "jadwal", "tervalidasi", "waktu"];
+  const rows = sc.map(r => [r.id, r.nama || "", r.kec, RISK_LEVELS[r.lv], RISK_LEVELS[r.ht], RISK_LEVELS[r.dm], RISK_LEVELS[r.kv], r.fp, r.sis ?? "", r.dia ?? "", r.bmi.toFixed(1), REFERRAL_STATUS[r.rs], r.jd || "", r.val ? "ya" : "tidak", r.ts ? new Date(r.ts).toISOString() : ""]);
+  const csv = [H, ...rows].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "fitguard_" + dKey(new Date()) + ".csv";
+  a.click();
+  addLog("Ekspor data CSV");
+  saveStorage();
+  showToast("CSV berhasil diunduh");
+}
+
+function viewPetaBase() {
+  const rows = KECAMATAN_LIST.map(k => {
+    const a = records.filter(r => r.kec === k), hi = a.filter(r => r.lv === 3), fu = hi.filter(r => r.rs >= 2).length;
+    const pct = a.length ? hi.length / a.length : 0, gap = hi.length ? 1 - fu / hi.length : 0;
+    return { k, n: a.length, hi: hi.length, fu, pct, score: Math.round((pct * 0.6 + gap * 0.4) * 100) };
+  }).filter(x => x.n > 0).sort((x, y) => y.score - x.score);
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Sebaran Risiko &amp; Wilayah Prioritas</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Diurutkan dari prioritas intervensi tertinggi.</p></div>
+        <button type="button" onclick="exportCSV()" class="${BTN} no-print">⬇️ Ekspor CSV</button>
+      </div>
+      ${SIM_BANNER_HTML}
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        ${rows.map((x, i) => `<div class="rounded-2xl p-4 border-2 ${x.pct >= 0.5 ? "bg-rose-100 border-rose-300 text-rose-900 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-200" : x.pct >= 0.3 ? "bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-200" : "bg-emerald-100 border-emerald-300 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-200"}">
+          <div class="flex justify-between text-xs font-bold"><span>#${i + 1}</span><span>Skor ${x.score}</span></div>
+          <p class="font-display font-extrabold text-sm mt-1">${x.k}</p>
+          <p class="text-xs mt-1">${x.n} skrining · ${x.hi} berisiko tinggi (${Math.round(x.pct * 100)}%)</p>
+          <p class="text-xs">Tindak lanjut: ${x.fu}/${x.hi}</p></div>`).join("")}
+      </div>
+      ${DISCLAIMER_HTML}
+    </div>`;
+}
+
+function viewEducation() {
+  const t = state.et || "pk";
+  const tabs = [["pk", "Per penyakit"], ["mt", "Mitos atau fakta"], ["cd", "CERDIK & Puskesmas"], ["kz", "Kuis"]];
+  const head = `<div class="flex flex-wrap gap-2 mb-5 no-print">${tabs.map(([k, l]) => `<button type="button" onclick="state.et='${k}';render()" class="px-4 min-h-[44px] rounded-xl text-sm font-semibold border-2 transition-colors ${t === k ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400"}">${l}</button>`).join("")}</div>`;
+  if (t === "cd") return head + viewEducationBase();
+  if (t === "kz") return head + viewQuiz();
+  if (t === "mt") return head + `<div class="space-y-3"><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white mb-1">Mitos atau Fakta</h1>${MT_DATA.map(m => `<div class="${CARD} space-y-1.5 text-sm"><p><strong>❌ Mitos:</strong> ${escapeHtml(m[0])}</p><p><strong>✅ Fakta:</strong> ${escapeHtml(m[1])}</p></div>`).join("")}</div>${DISCLAIMER_HTML}`;
+  return head + `<div class="space-y-3"><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Edukasi Per Penyakit</h1><p class="text-sm text-slate-600 dark:text-slate-400">Ketuk nama penyakit untuk membaca penjelasannya.</p>${DZ_DATA.map(z => `<details class="${CARD}" ${z.o ? "open" : ""}><summary class="font-display font-bold text-base cursor-pointer min-h-[32px]">${z.i} ${escapeHtml(z.n)} <span class="font-normal text-xs text-slate-500">${escapeHtml(z.s)}</span></summary><ul class="list-disc pl-5 mt-2 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">${z.p.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>${z.e ? `<a href="tel:119" class="mt-3 inline-flex min-h-[44px] items-center px-4 rounded-xl bg-rose-600 text-white text-sm font-semibold">📞 PSC 119 bila tanda ini muncul</a>` : ""}</details>`).join("")}</div>${DISCLAIMER_HTML}`;
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeResetModal(); });
+
+const QUIZ = [
+  { q: "Berapa target aktivitas fisik orang dewasa per minggu?", o: ["30 menit per minggu", "150 menit per minggu (intensitas sedang)", "Cukup 1 jam setiap bulan"], a: 1, e: "Anjuran umum: sekitar 30 menit per hari atau 150 menit per minggu." },
+  { q: "Menurut anjuran G4-G1-L5, batas gula per hari adalah…", o: ["4 sendok makan", "10 sendok makan", "Tidak ada batas"], a: 0, e: "G4-G1-L5: gula maks. 4 sdm, garam maks. 1 sdt, lemak maks. 5 sdm per hari." },
+  { q: "Batas garam per hari menurut G4-G1-L5?", o: ["1 sendok teh", "1 sendok makan", "3 sendok teh"], a: 0, e: "Garam maksimal 1 sendok teh per hari." },
+  { q: "Seberapa sering sebaiknya cek tekanan darah, gula darah, dan lingkar perut?", o: ["Hanya bila sakit", "Berkala, minimal 6–12 bulan sekali", "Setiap 5 tahun"], a: 1, e: "Cek berkala (huruf C pada CERDIK)." },
+  { q: "Jika tidak pusing, apakah tekanan darah pasti normal?", o: ["Ya, pasti normal", "Tidak, hipertensi sering tanpa gejala", "Ya, kecuali usia di atas 60"], a: 1, e: "Hipertensi sering tanpa gejala awal." }
+];
+function submitQuiz() {
+  const ans = QUIZ.map((_, i) => { const el = document.querySelector(`input[name="qz${i}"]:checked`); return el ? +el.value : -1; });
+  if (ans.includes(-1)) { showToast("Jawab semua pertanyaan dulu", "error"); return; }
+  state.qz = ans;
+  render();
+}
+function viewQuiz() {
+  const done = Array.isArray(state.qz), sc = done ? QUIZ.filter((q, i) => state.qz[i] === q.a).length : 0;
+  return `<div class="space-y-3"><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Kuis Edukasi Kesehatan</h1>
+    ${done ? `<div class="rounded-3xl p-5 text-center text-white ${sc >= 4 ? "bg-emerald-600" : "bg-amber-600"}"><p class="text-3xl font-display font-extrabold">${sc} / ${QUIZ.length}</p><p class="text-sm mt-1">${sc >= 4 ? "🏅 Lencana Warga CERDIK diraih!" : "Ayo pelajari lagi materi edukasinya."}</p></div>` : ""}
+    ${QUIZ.map((q, i) => `<div class="${CARD} space-y-2"><p class="font-semibold text-sm">${i + 1}. ${escapeHtml(q.q)}</p>
+      ${done ? `<p class="text-sm">${state.qz[i] === q.a ? "✅" : "❌"} Jawaban Anda: ${escapeHtml(q.o[state.qz[i]])}</p><p class="text-xs text-slate-600 dark:text-slate-400">${state.qz[i] === q.a ? "" : "Jawaban benar: <strong>" + escapeHtml(q.o[q.a]) + "</strong>. "}${escapeHtml(q.e)}</p>`
+      : renderRadioChips("qz" + i, q.o.map((t, k) => [k, escapeHtml(t)]), "grid-cols-1")}</div>`).join("")}
+    ${done ? `<button type="button" onclick="state.qz=null;render()" class="${BTN} w-full">Ulangi Kuis</button>` : `<button type="button" onclick="submitQuiz()" class="${BTN} w-full">Periksa Jawaban</button>`}</div>`;
+}
+
+const JURNAL_KEY = "fitguard_jurnal_v1";
+const loadJ = () => { try { return JSON.parse(localStorage.getItem(JURNAL_KEY) || "[]"); } catch (e) { return []; } };
+const saveJ = a => { try { localStorage.setItem(JURNAL_KEY, JSON.stringify(a.slice(-60))); } catch (e) {} };
+const tdCat = (s, d) => (s >= 180 || d >= 110) ? "Hipertensi derajat 3" : (s >= 160 || d >= 100) ? "Hipertensi derajat 2" : (s >= 140 || d >= 90) ? "Hipertensi derajat 1" : (s >= 130 || d >= 85) ? "Normal tinggi" : (s >= 120 || d >= 80) ? "Normal" : "Optimal";
+function addJurnal() {
+  const n = id => { const v = getNumValue(id); return isNaN(v) ? null : v; };
+  const e = { d: dKey(new Date()), sis: n("jn-sis"), dia: n("jn-dia"), gd: n("jn-gd"), bb: n("jn-bb") };
+  if (e.sis === null && e.dia === null && e.gd === null && e.bb === null) { showToast("Isi minimal satu pengukuran", "error"); return; }
+  if ((e.sis === null) !== (e.dia === null) || (e.sis !== null && !(e.sis > e.dia && e.sis <= 260 && e.dia >= 40))) { showToast("Isi sistolik dan diastolik dengan benar", "error"); return; }
+  const a = loadJ(); a.push(e); saveJ(a);
+  showToast("Catatan jurnal tersimpan!");
+  render();
+}
+function delJurnal(i) { const a = loadJ(); a.splice(i, 1); saveJ(a); render(); }
+function jurnalCard() {
+  const a = loadJ(), bp = a.filter(x => x.sis), bw = a.filter(x => x.bb);
+  const f = (id, l, ph) => `<div><label for="${id}" class="block text-xs font-semibold mb-1">${l}</label><input type="number" inputmode="decimal" id="${id}" placeholder="${ph}" class="${INP}"></div>`;
+  return `<div class="max-w-2xl mx-auto mt-5 no-print ${CARD} space-y-3">
+    <h2 class="font-display font-bold text-base">📓 Jurnal Pemantauan Mandiri</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${f("jn-sis", "Sistolik", "120")}${f("jn-dia", "Diastolik", "80")}${f("jn-gd", "Gula darah", "mg/dL")}${f("jn-bb", "Berat (kg)", "65")}</div>
+    <button type="button" onclick="addJurnal()" class="${BTN} w-full">Simpan ke Jurnal</button>
+    ${bp.length > 1 || bw.length > 1 ? `<div class="grid sm:grid-cols-2 gap-3">${spark(bp.map(x => x.sis), "Sistolik", "mmHg", "#e11d48")}${spark(bw.map(x => x.bb), "Berat badan", "kg", "#059669")}</div>` : ""}
+    <div class="divide-y divide-slate-100 dark:divide-slate-800">${a.slice(-8).reverse().map(x => { const i = a.indexOf(x); return `<div class="py-2 flex items-center justify-between gap-2 text-xs"><span><strong>${x.d}</strong> · ${x.sis ? `TD ${x.sis}/${x.dia} (${tdCat(x.sis, x.dia)})` : ""} ${x.gd ? `· GD ${x.gd}` : ""} ${x.bb ? `· ${x.bb} kg` : ""}</span><button type="button" onclick="delJurnal(${i})" class="text-rose-600 font-semibold">Hapus</button></div>`; }).join("") || `<p class="py-2 text-sm text-slate-500">Belum ada catatan.</p>`}</div></div>`;
+}
+function viewTracker() { return viewTrackerBase() + jurnalCard(); }
+
+const overdue = r => !!r.jd && r.jd < dKey(new Date()) && r.rs < 2;
+const refPrio = r => (r.urg ? 100 : 0) + (overdue(r) ? 50 : 0) + (r.lv === 3 && !r.jd ? 30 : 0) + r.lv * 5;
+function overdueBanner() {
+  const n = records.filter(r => r.kec === state.kec && overdue(r)).length;
+  return n ? `<div class="no-print mb-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-sm text-amber-900 dark:text-amber-200">⚠️ <strong>${n} warga</strong> melewati jadwal kontrol dan belum berkunjung.</div>` : "";
+}
+function refToolbar() {
+  const b = refToolbarBase();
+  if (!b) return "";
+  const tpl = ["Edukasi diet rendah garam", "Evaluasi kepatuhan minum obat", "Rujuk pemeriksaan laboratorium", "TD terkontrol, lanjutkan kontrol rutin"];
+  return overdueBanner() + b + `<datalist id="tpl-cat">${tpl.map(t => `<option value="${t}">`).join("")}</datalist>`;
+}
+
+const HV_RES = ["Bertemu dan diedukasi", "Bertemu, bersedia ke Puskesmas", "Tidak di rumah", "Pindah atau tidak ditemukan", "Menolak"];
+function saveVisit(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const res = +$("#hv-res-" + id).value, note = $("#hv-note-" + id).value.trim();
+  (r.hv = r.hv || []).push({ t: Date.now(), res, note });
+  if (res === 1 && r.rs === 0) r.rs = 1;
+  addLog(`Kunjungan rumah ${id} (${HV_RES[res]})`);
+  saveStorage();
+  showToast("Kunjungan rumah tercatat");
+  render();
+}
+function viewVisit() {
+  const L = records.filter(r => r.kec === state.kec && r.lv === 3).sort((a, b) => refPrio(b) - refPrio(a));
+  return `<div class="space-y-4"><div><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Kunjungan Rumah · ${escapeHtml(state.kec)}</h1></div>${SIM_BANNER_HTML}
+    ${L.map(r => `<div class="${CARD} space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="font-bold">${escapeHtml(r.nama ? `${r.nama} (${r.id})` : r.id)} ${renderDiseaseTags(r)}</span>${renderRiskBadge(r.lv)}</div>
+      <select id="hv-res-${r.id}" class="${INP}">${HV_RES.map((t, i) => `<option value="${i}">${t}</option>`).join("")}</select>
+      <input type="text" id="hv-note-${r.id}" placeholder="Catatan kunjungan" class="${INP}">
+      <button type="button" onclick="saveVisit('${r.id}')" class="${BTN} w-full">Catat Kunjungan</button></div>`).join("") || `<div class="${CARD} text-sm text-slate-500">Tidak ada warga berisiko tinggi di wilayah ini.</div>`}</div>`;
+}
+
+function viewPeta() {
+  return viewPetaBase();
+}
+
+const UL_KEY = "fitguard_ulasan_app_v2";
+const UL_ASPEK = ["Kemudahan penggunaan", "Kejelasan hasil skrining", "Tampilan & kenyamanan", "Manfaat edukasi", "Kecepatan aplikasi"];
+const stars = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+function loadUl() { try { const v = localStorage.getItem(UL_KEY); if (v) return JSON.parse(v); } catch (e) {} return []; }
+const saveUl = a => { try { localStorage.setItem(UL_KEY, JSON.stringify(a)); } catch (e) {} };
+function addUlasan() {
+  const r = +$("#ul-r").value, a = $("#ul-a").value, c = $("#ul-c").value.trim();
+  if (!r || c.length < 10) { showToast("Beri bintang dan isi ulasan minimal 10 karakter", "error"); return; }
+  const arr = loadUl();
+  arr.push({ id: "U-" + Date.now(), r, a, c, role: ROLES[state.role].label, t: Date.now(), h: 0, own: 1 });
+  saveUl(arr);
+  showToast("Terima kasih, ulasan Anda tersimpan!");
+  render();
+}
+function toggleUl(id) { const a = loadUl(), x = a.find(u => u.id === id); if (x) { x.h = x.h ? 0 : 1; saveUl(a); render(); } }
+function delUl(id) { saveUl(loadUl().filter(u => u.id !== id)); render(); }
+function viewUlasan() {
+  const mod = state.role === "nakes" || state.role === "dinkes";
+  const all = loadUl(), sel = state.ulA || "", ok = all.filter(u => !u.h);
+  const avg = ok.length ? ok.reduce((s, u) => s + u.r, 0) / ok.length : 0;
+  const list = all.filter(u => (mod || !u.h) && (!sel || u.a === sel)).sort((a, b) => b.t - a.t);
+  const aspOpts = s => UL_ASPEK.map(x => `<option ${x === s ? "selected" : ""}>${x}</option>`).join("");
+  return `<div class="space-y-4"><div><h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">⭐ Ulasan Aplikasi FITGUARD</h1></div>
+    <div class="${CARD} space-y-2"><p class="text-sm">${ok.length ? `<span class="text-amber-500 text-xl">${stars(avg)}</span> <strong class="text-lg">${avg.toFixed(1)}</strong> dari ${ok.length} ulasan` : "Belum ada ulasan."}</p></div>
+    <div class="${CARD} space-y-3"><h2 class="font-display font-bold text-base">Tulis Ulasan</h2>
+      <div class="grid grid-cols-2 gap-3"><select id="ul-r" class="${INP}"><option value="">Nilai…</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      <select id="ul-a" class="${INP}">${aspOpts("")}</select></div>
+      <textarea id="ul-c" rows="3" maxlength="280" placeholder="Tulis ulasan..." class="${INP} py-2"></textarea>
+      <button type="button" onclick="addUlasan()" class="${BTN} w-full">Kirim Ulasan</button></div>
+    <div class="${CARD} space-y-3"><h2 class="font-display font-bold text-base">Ulasan Pengguna</h2>
+      <div class="space-y-2.5">${list.map(u => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-sm">
+        <div class="flex justify-between gap-2"><span class="text-amber-500">${stars(u.r)}</span><span class="text-xs text-slate-500">${new Date(u.t).toLocaleDateString("id-ID")}</span></div>
+        <p class="mt-1">${escapeHtml(u.c)}</p>
+        <div class="mt-1.5 flex gap-3 text-xs font-semibold">${mod ? `<button type="button" onclick="toggleUl('${u.id}')" class="text-emerald-700 dark:text-emerald-400">${u.h ? "Tampilkan" : "Sembunyikan"}</button>` : ""}${u.own ? `<button type="button" onclick="delUl('${u.id}')" class="text-rose-600">Hapus</button>` : ""}</div></div>`).join("") || `<p class="text-sm text-slate-500">Belum ada ulasan.</p>`}</div></div></div>`;
+}
+
+window.addEventListener("online", () => {
+  records.forEach(r => { r.sync = 1; });
+  saveStorage();
+  showToast("Koneksi kembali online!", "info");
+  render();
+});
+
+window.addEventListener("offline", () => {
+  showToast("Anda sedang offline. Data tetap tersimpan lokal.", "info");
+  render();
+});
+
+initTheme();
+loadStorage();
+render();
+syncFromSupabase();
+</script>
+</body>
+</html>
