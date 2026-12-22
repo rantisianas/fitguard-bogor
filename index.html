@@ -375,10 +375,11 @@ async function syncFromSupabase() {
       .select("*")
       .order("created_at", { ascending: true });
     if (error) throw error;
-    if (Array.isArray(data) && data.length > 0) {
+    if (Array.isArray(data)) {
       const dbRecords = data.map(row => ({ ...row.payload, id: row.id }));
       const simOnly = records.filter(r => r.sim === 1 && !dbRecords.some(d => d.id === r.id));
-      records = [...simOnly, ...dbRecords];
+      const localNewUnsynced = records.filter(r => !r.sim && !dbRecords.some(d => d.id === r.id));
+      records = [...simOnly, ...dbRecords, ...localNewUnsynced];
       saveStorage();
       render();
     }
@@ -470,6 +471,9 @@ function navigate(view) {
   state.err = "";
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (state.role !== "warga" && ["warga", "dash", "ruj", "peta", "visit"].includes(view)) {
+    syncFromSupabase();
+  }
 }
 
 function getRadioValue(name) {
@@ -1122,7 +1126,7 @@ function submitScreeningForm() {
 
   const calcResult = calculateClinicalRisk(data);
   const prefix = state.role === "warga" ? "U-" : "K-";
-  const newId = prefix + String(records.length + 1).padStart(2, "0");
+  const newId = prefix + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
 
   const newRecord = {
     ...calcResult,
@@ -1549,9 +1553,14 @@ function viewWarga() {
           <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Daftar Warga · ${escapeHtml(state.kec)}</h1>
           <p class="text-sm text-slate-600 dark:text-slate-400">Hasil pencatatan Posbindu PTM &amp; skrining mandiri di wilayah kerja Anda.</p>
         </div>
-        <button type="button" onclick="navigate('danger')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-          + Skrining Warga
-        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="syncFromSupabase(); showToast('Memuat data terbaru dari Supabase...', 'info')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors">
+            🔄 Refresh
+          </button>
+          <button type="button" onclick="navigate('danger')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+            + Skrining Warga
+          </button>
+        </div>
       </div>
 
       ${pendingCount > 0 ? `
